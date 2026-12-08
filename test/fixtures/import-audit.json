@@ -1,0 +1,22 @@
+{
+  "lists": [
+    {
+      "id": 11,
+      "title": "Sin clasificar",
+      "cards": [
+        { "id": 21, "url": "https://example.com/one", "title": "Uno" },
+        { "id": 21, "url": "https://example.com/two", "title": "Dos" },
+        { "id": 21, "url": "https://example.com/one", "title": "Uno" },
+        { "url": "javascript:alert(1)", "title": "Dirección no permitida" },
+        { "title": "Nota sin dirección" }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Sin clasificar",
+      "cards": [
+        { "id": 22, "url": "https://example.com/three", "title": "<img src=x onerror=alert(1)>" }
+      ]
+    }
+  ]
+}

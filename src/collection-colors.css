@@ -1,0 +1,227 @@
+/* Generated from the approved V7 OKLCH palette. */
+[data-color="violeta"] {
+  --card-body: #f0ecf8;
+  --card-header: #e1d9f4;
+  --card-footer: #eae5f5;
+  --card-hover: #dbd2ef;
+  --card-accent: #6a33ad;
+  --card-border: #a693cb;
+}
+:root[data-theme="dark"] [data-color="violeta"] {
+  --card-body: #1f1331;
+  --card-header: #2d1b47;
+  --card-footer: #241739;
+  --card-hover: #382357;
+  --card-accent: #cbbaee;
+  --card-border: #5f4588;
+}
+[data-color="azul"] {
+  --card-body: #e8eff8;
+  --card-header: #d0e0f4;
+  --card-footer: #dfe9f5;
+  --card-hover: #c8d9ef;
+  --card-accent: #275895;
+  --card-border: #81a1ca;
+}
+:root[data-theme="dark"] [data-color="azul"] {
+  --card-body: #0f1b2b;
+  --card-header: #16273d;
+  --card-footer: #122031;
+  --card-hover: #1c314c;
+  --card-accent: #a9c7ee;
+  --card-border: #3c5779;
+}
+[data-color="turquesa"] {
+  --card-body: #cff8f5;
+  --card-header: #88f4ed;
+  --card-footer: #b8f6f1;
+  --card-hover: #8cebe5;
+  --card-accent: #2b635f;
+  --card-border: #77aaa6;
+}
+:root[data-theme="dark"] [data-color="turquesa"] {
+  --card-body: #111d1c;
+  --card-header: #172a29;
+  --card-footer: #142221;
+  --card-hover: #1e3533;
+  --card-accent: #6fd9d2;
+  --card-border: #3f5c59;
+}
+[data-color="verde"] {
+  --card-body: #d8f8de;
+  --card-header: #a4f4b4;
+  --card-footer: #c7f6cf;
+  --card-hover: #93f1a8;
+  --card-accent: #2a673a;
+  --card-border: #77ae82;
+}
+:root[data-theme="dark"] [data-color="verde"] {
+  --card-body: #101f13;
+  --card-header: #172c1c;
+  --card-footer: #132417;
+  --card-hover: #1e3724;
+  --card-accent: #6fe08c;
+  --card-border: #3f5e45;
+}
+[data-color="ambar"] {
+  --card-body: #f8eddb;
+  --card-header: #f4dab1;
+  --card-footer: #f6e6cc;
+  --card-hover: #efd3a5;
+  --card-accent: #6d5326;
+  --card-border: #b49a70;
+}
+:root[data-theme="dark"] [data-color="ambar"] {
+  --card-body: #201a0f;
+  --card-header: #2e2515;
+  --card-footer: #251e12;
+  --card-hover: #3a2e1b;
+  --card-accent: #ecbb66;
+  --card-border: #61533b;
+}
+[data-color="naranja"] {
+  --card-body: #f8ebe6;
+  --card-header: #f4d7cb;
+  --card-footer: #f5e4dc;
+  --card-hover: #efd0c2;
+  --card-accent: #844425;
+  --card-border: #ce8d6f;
+}
+:root[data-theme="dark"] [data-color="naranja"] {
+  --card-body: #27160e;
+  --card-header: #372015;
+  --card-footer: #2d1a11;
+  --card-hover: #44281b;
+  --card-accent: #eeb59c;
+  --card-border: #704b3b;
+}
+[data-color="rosa"] {
+  --card-body: #f8eaef;
+  --card-header: #f4d4df;
+  --card-footer: #f5e2e8;
+  --card-hover: #f0ccd9;
+  --card-accent: #902d5c;
+  --card-border: #cf84a1;
+}
+:root[data-theme="dark"] [data-color="rosa"] {
+  --card-body: #2a111c;
+  --card-header: #3c1928;
+  --card-footer: #311420;
+  --card-hover: #4b1f32;
+  --card-accent: #efafc7;
+  --card-border: #794158;
+}
+@supports (color: oklch(0.5 0 0)) {
+[data-color="violeta"] {
+  --card-body: oklch(0.95 0.016 300);
+  --card-header: oklch(0.9 0.037 300);
+  --card-footer: oklch(0.93 0.023 300);
+  --card-hover: oklch(0.88 0.041 300);
+  --card-accent: oklch(0.46 0.184 300);
+  --card-border: oklch(0.7 0.083 300);
+}
+:root[data-theme="dark"] [data-color="violeta"] {
+  --card-body: oklch(0.22 0.058 300);
+  --card-header: oklch(0.27 0.079 300);
+  --card-footer: oklch(0.24 0.064 300);
+  --card-hover: oklch(0.31 0.091 300);
+  --card-accent: oklch(0.82 0.074 300);
+  --card-border: oklch(0.45 0.108 300);
+}
+[data-color="azul"] {
+  --card-body: oklch(0.95 0.014 255);
+  --card-header: oklch(0.9 0.032 255);
+  --card-footer: oklch(0.93 0.02 255);
+  --card-hover: oklch(0.88 0.035 255);
+  --card-accent: oklch(0.46 0.113 255);
+  --card-border: oklch(0.7 0.071 255);
+}
+:root[data-theme="dark"] [data-color="azul"] {
+  --card-body: oklch(0.22 0.036 255);
+  --card-header: oklch(0.27 0.048 255);
+  --card-footer: oklch(0.24 0.039 255);
+  --card-hover: oklch(0.31 0.056 255);
+  --card-accent: oklch(0.82 0.064 255);
+  --card-border: oklch(0.45 0.066 255);
+}
+[data-color="turquesa"] {
+  --card-body: oklch(0.95 0.043 190);
+  --card-header: oklch(0.9 0.101 190);
+  --card-footer: oklch(0.93 0.063 190);
+  --card-hover: oklch(0.88 0.091 190);
+  --card-accent: oklch(0.46 0.059 190);
+  --card-border: oklch(0.7 0.054 190);
+}
+:root[data-theme="dark"] [data-color="turquesa"] {
+  --card-body: oklch(0.22 0.018 190);
+  --card-header: oklch(0.27 0.025 190);
+  --card-footer: oklch(0.24 0.02 190);
+  --card-hover: oklch(0.31 0.029 190);
+  --card-accent: oklch(0.82 0.099 190);
+  --card-border: oklch(0.45 0.034 190);
+}
+[data-color="verde"] {
+  --card-body: oklch(0.95 0.049 150);
+  --card-header: oklch(0.9 0.118 150);
+  --card-footer: oklch(0.93 0.072 150);
+  --card-hover: oklch(0.88 0.135 150);
+  --card-accent: oklch(0.46 0.095 150);
+  --card-border: oklch(0.7 0.086 150);
+}
+:root[data-theme="dark"] [data-color="verde"] {
+  --card-body: oklch(0.22 0.03 150);
+  --card-header: oklch(0.27 0.04 150);
+  --card-footer: oklch(0.24 0.033 150);
+  --card-hover: oklch(0.31 0.046 150);
+  --card-accent: oklch(0.82 0.158 150);
+  --card-border: oklch(0.45 0.055 150);
+}
+[data-color="ambar"] {
+  --card-body: oklch(0.95 0.027 80);
+  --card-header: oklch(0.9 0.061 80);
+  --card-footer: oklch(0.93 0.038 80);
+  --card-hover: oklch(0.88 0.068 80);
+  --card-accent: oklch(0.46 0.071 80);
+  --card-border: oklch(0.7 0.065 80);
+}
+:root[data-theme="dark"] [data-color="ambar"] {
+  --card-body: oklch(0.22 0.022 80);
+  --card-header: oklch(0.27 0.03 80);
+  --card-footer: oklch(0.24 0.024 80);
+  --card-hover: oklch(0.31 0.035 80);
+  --card-accent: oklch(0.82 0.118 80);
+  --card-border: oklch(0.45 0.041 80);
+}
+[data-color="naranja"] {
+  --card-body: oklch(0.95 0.016 45);
+  --card-header: oklch(0.9 0.036 45);
+  --card-footer: oklch(0.93 0.022 45);
+  --card-hover: oklch(0.88 0.04 45);
+  --card-accent: oklch(0.46 0.098 45);
+  --card-border: oklch(0.7 0.09 45);
+}
+:root[data-theme="dark"] [data-color="naranja"] {
+  --card-body: oklch(0.22 0.031 45);
+  --card-header: oklch(0.27 0.042 45);
+  --card-footer: oklch(0.24 0.034 45);
+  --card-hover: oklch(0.31 0.048 45);
+  --card-accent: oklch(0.82 0.075 45);
+  --card-border: oklch(0.45 0.057 45);
+}
+[data-color="rosa"] {
+  --card-body: oklch(0.95 0.016 355);
+  --card-header: oklch(0.9 0.038 355);
+  --card-footer: oklch(0.93 0.023 355);
+  --card-hover: oklch(0.88 0.043 355);
+  --card-accent: oklch(0.46 0.141 355);
+  --card-border: oklch(0.7 0.098 355);
+}
+:root[data-theme="dark"] [data-color="rosa"] {
+  --card-body: oklch(0.22 0.045 355);
+  --card-header: oklch(0.27 0.06 355);
+  --card-footer: oklch(0.24 0.049 355);
+  --card-hover: oklch(0.31 0.07 355);
+  --card-accent: oklch(0.82 0.08 355);
+  --card-border: oklch(0.45 0.083 355);
+}
+}

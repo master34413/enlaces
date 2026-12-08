@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Enlaces · Biblioteca personal",
+  "short_name": "Enlaces",
+  "description": "Organiza y consulta tus enlaces en este dispositivo, incluso sin conexión.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f4f5",
+  "theme_color": "#f2f4f5",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

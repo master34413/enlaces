@@ -1,0 +1,272 @@
+/* Selected transitions-dev recipes; native-dialog/popover integration follows below. */
+
+.t-dropdown {
+  transform-origin: top left;
+  transform: scale(var(--dropdown-pre-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dropdown-open-dur) var(--dropdown-ease),
+    opacity   var(--dropdown-open-dur) var(--dropdown-ease);
+  will-change: transform, opacity;
+}
+.t-dropdown[data-origin="top-right"]     { transform-origin: top right; }
+.t-dropdown[data-origin="top-center"]    { transform-origin: top center; }
+.t-dropdown[data-origin="bottom-left"]   { transform-origin: bottom left; }
+.t-dropdown[data-origin="bottom-center"] { transform-origin: bottom center; }
+.t-dropdown[data-origin="bottom-right"]  { transform-origin: bottom right; }
+
+.t-dropdown.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.t-dropdown.is-closing {
+  transform: scale(var(--dropdown-closing-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dropdown-close-dur) var(--dropdown-ease),
+    opacity   var(--dropdown-close-dur) var(--dropdown-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-dropdown { transition: none !important; }
+}
+
+.t-modal {
+  transform-origin: center;
+  transform: scale(var(--modal-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-open-dur) var(--modal-ease),
+    opacity   var(--modal-open-dur) var(--modal-ease);
+  will-change: transform, opacity;
+}
+.t-modal.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.t-modal.is-closing {
+  transform: scale(var(--modal-scale-close));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-close-dur) var(--modal-ease),
+    opacity   var(--modal-close-dur) var(--modal-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-modal { transition: none !important; }
+}
+
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+  /* No will-change: it would freeze each icon's raster at its 0.25 start
+     scale, so a large icon scales up blurry and pixelated. */
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+}
+
+.t-toast {
+  opacity: 0;
+  transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+  filter: blur(var(--toast-blur));
+  will-change: transform, opacity, filter;
+  transition:
+    opacity var(--toast-close) var(--toast-ease),
+    transform var(--toast-close) var(--toast-ease),
+    filter var(--toast-close) var(--toast-ease);
+}
+.t-toast.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity var(--toast-open) var(--toast-ease),
+    transform var(--toast-open) var(--toast-ease),
+    filter var(--toast-open) var(--toast-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-toast { transition: none !important; }
+}
+
+/* One set of tuned tokens; recipes above retain their documented selectors. */
+:root {
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-dur: 160ms;
+  --chevron-dur: 200ms;
+  --dropdown-open-dur: 200ms;
+  --dropdown-close-dur: 150ms;
+  --dropdown-pre-scale: 0.97;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: var(--ease-smooth-out);
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: var(--ease-smooth-out);
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 0px;
+  --icon-swap-start-scale: 0.97;
+  --icon-swap-ease: ease-in-out;
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 0px;
+  --toast-scale: 0.97;
+  --toast-ease: var(--ease-smooth-out);
+}
+
+/* Keep native top-layer semantics: hiding is immediate logically, while
+   supported browsers finish the visual exit before removing display/overlay. */
+.action-menu.t-dropdown, dialog.t-modal {
+  transition-property: transform, opacity, display, overlay;
+  transition-duration: var(--modal-open-dur);
+  transition-timing-function: var(--ease-smooth-out);
+  transition-behavior: normal, normal, allow-discrete, allow-discrete;
+}
+.action-menu.t-dropdown { transition-duration: var(--dropdown-open-dur); }
+.action-menu.t-dropdown:popover-open, dialog.t-modal[open] {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.action-menu.t-dropdown.is-closing { transition-duration: var(--dropdown-close-dur); }
+dialog.t-modal.is-closing { transition-duration: var(--modal-close-dur); }
+dialog.t-modal.side { transform: translateX(100%); }
+dialog.t-modal.side.is-open { transform: translateX(0); }
+dialog.t-modal.side[open] { transform: translateX(0); }
+dialog.t-modal.side.is-closing { transform: translateX(100%); }
+dialog.t-modal::backdrop {
+  opacity: 0;
+  transition: opacity var(--modal-close-dur) var(--modal-ease),
+    display var(--modal-close-dur) allow-discrete, overlay var(--modal-close-dur) allow-discrete;
+}
+dialog.t-modal[open]::backdrop { opacity: 1; transition-duration: var(--modal-open-dur); }
+dialog.t-modal:not([open])::backdrop { pointer-events: none; }
+.toast.t-toast {
+  inset-block-end: calc(var(--pwa-clearance) + var(--toast-distance));
+  transition-property: opacity, transform, filter, display;
+  transition-duration: var(--toast-close);
+  transition-timing-function: var(--toast-ease);
+  transition-behavior: normal, normal, normal, allow-discrete;
+  pointer-events: none;
+}
+.toast.t-toast.is-open { transition-duration: var(--toast-open); pointer-events: auto; }
+
+@starting-style {
+  .action-menu.t-dropdown.is-open { opacity: 0; transform: scale(var(--dropdown-pre-scale)); }
+  dialog.t-modal.is-open { opacity: 0; transform: scale(var(--modal-scale)); }
+  dialog.t-modal.side.is-open { transform: translateX(100%); }
+  dialog.t-modal[open] { opacity: 0; transform: scale(var(--modal-scale)); }
+  dialog.t-modal.side[open] { transform: translateX(100%); }
+  dialog.t-modal[open]::backdrop { opacity: 0; }
+  .toast.t-toast.is-open { opacity: 0; transform: translateY(var(--toast-distance)) scale(var(--toast-scale)); }
+}
+
+.button, .icon-button, .org-shortcut, button.tag-chip {
+  transition: transform var(--press-dur) var(--ease-press);
+}
+:root[data-input="pointer"] :is(.button, .icon-button, .org-shortcut, button.tag-chip):active:not(:disabled) {
+  transform: scale(0.97);
+}
+[data-motion-chevron] > svg {
+  transform: scaleY(1);
+  transition: transform var(--chevron-dur) var(--ease-smooth-out);
+  vector-effect: non-scaling-stroke;
+}
+[data-motion-chevron][aria-expanded="true"] > svg { transform: scaleY(-1); }
+[data-motion-chevron] > svg path { vector-effect: non-scaling-stroke; }
+[data-collapse-instant] [data-motion-chevron] > svg { transition: none !important; }
+.t-icon-swap { inline-size: 16px; block-size: 16px; flex: none; }
+.t-icon-swap .t-icon { display: flex; align-items: center; justify-content: center; }
+.error:not([hidden]) { transition: opacity 150ms var(--ease-smooth-out); }
+@starting-style { .error:not([hidden]) { opacity: 0; } }
+
+.drag-ghost {
+  inset-inline-start: 0;
+  top: 0;
+  max-inline-size: min(320px, calc(100vw - 24px));
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--control);
+  transition: opacity var(--press-dur) var(--ease-press);
+  will-change: transform;
+}
+.drag-ghost strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.drag-ghost small { font-size: 11px; color: inherit; opacity: 0.8; }
+.drag-ghost.is-settling { opacity: 0; }
+.is-dragging { transition: opacity var(--press-dur) var(--ease-press); }
+.drop-confirmation { outline: 2px solid var(--control); outline-offset: -2px; }
+
+@media (max-width: 680px) {
+  .rail {
+    position: fixed;
+    z-index: 3;
+    inset-block: 8px;
+    inset-inline-start: 8px;
+    inline-size: min(312px, calc(100% - 16px));
+    block-size: auto;
+    border: 1px solid var(--sidebar-line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--modal-open-dur) var(--modal-ease), opacity var(--modal-open-dur) var(--modal-ease), display var(--modal-open-dur) allow-discrete;
+  }
+  .nav-open .rail { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: #0008;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--modal-open-dur) var(--modal-ease), display var(--modal-open-dur) allow-discrete;
+  }
+  .nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
+  @starting-style {
+    .nav-open .rail { transform: translateX(-100%); opacity: 0; }
+    .nav-open .nav-backdrop { opacity: 0; }
+  }
+}
+
+/* Keyboard interactions and OS reduced-motion never wait for a visual effect. */
+:root[data-input="keyboard"] :is(.t-dropdown, .t-modal, .t-toast, .t-icon, .button, .icon-button, .org-shortcut, .rail, .nav-backdrop, .error, .drag-ghost),
+:root[data-input="keyboard"] [data-motion-chevron] > svg,
+:root[data-input="keyboard"] dialog::backdrop { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.t-dropdown, .t-modal, .t-toast, .t-icon, .button, .icon-button, .org-shortcut, button.tag-chip, .rail, .nav-backdrop, .error, .drag-ghost, .is-dragging),
+  [data-motion-chevron] > svg, dialog::backdrop { transition: none !important; }
+  :root[data-input="pointer"] :is(.button, .icon-button, .org-shortcut, button.tag-chip):active { transform: none; }
+}

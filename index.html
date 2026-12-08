@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="light dark">
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f4f5">
+    <meta name="description" content="Tu biblioteca personal de enlaces, disponible en este dispositivo incluso sin conexión.">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <title>Enlaces · Biblioteca personal</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Ir al contenido</a>
+    <div id="app" class="shell"></div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="announcements" class="sr-only" role="status"></div>
+    <div id="toast" class="toast" hidden></div>
+    <section class="pwa-panel" aria-label="Aplicación Enlaces">
+      <p id="pwa-status" role="status">Preparando uso sin conexión…</p>
+      <div class="pwa-actions">
+      <button type="button" class="button" id="pwa-install" hidden>Instalar Enlaces</button>
+      <button type="button" class="button" id="pwa-update" hidden>Actualizar y recargar</button>
+      </div>
+    </section>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

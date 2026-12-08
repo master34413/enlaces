@@ -1,0 +1,305 @@
+{
+  "format": "enlaces",
+  "version": 2,
+  "organizations": [
+    {
+      "id": "biblioteca-personal",
+      "name": "Biblioteca personal",
+      "spaces": [
+        {
+          "id": "personal",
+          "name": "Personal",
+          "collections": [
+            {
+              "id": "demo-collection",
+              "name": "Diseño y referencias",
+              "links": [
+                {
+                  "id": "demo-1",
+                  "url": "https://github.com/example/resource-1",
+                  "title": "Recurso de prueba 01",
+                  "createdAt": "2026-12-03T00:00:00.000Z",
+                  "meta": {
+                    "tags": [
+                      "Diseño",
+                      "Leer después"
+                    ]
+                  }
+                },
+                {
+                  "id": "demo-2",
+                  "url": "https://github.com/example/resource-2",
+                  "title": "Recurso de prueba 02",
+                  "createdAt": "2026-12-03T00:00:00.000Z",
+                  "meta": {
+                    "tags": [
+                      "Diseño"
+                    ]
+                  }
+                },
+                {
+                  "id": "demo-3",
+                  "url": "https://github.com/example/resource-3",
+                  "title": "Recurso de prueba 03",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-4",
+                  "url": "https://github.com/example/resource-4",
+                  "title": "Recurso de prueba 04",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-5",
+                  "url": "https://github.com/example/resource-5",
+                  "title": "Recurso de prueba 05",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-6",
+                  "url": "https://github.com/example/resource-6",
+                  "title": "Recurso de prueba 06",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-7",
+                  "url": "https://github.com/example/resource-7",
+                  "title": "Recurso de prueba 07",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-8",
+                  "url": "https://github.com/example/resource-8",
+                  "title": "Recurso de prueba 08",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-9",
+                  "url": "https://github.com/example/resource-9",
+                  "title": "Recurso de prueba 09",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-10",
+                  "url": "https://github.com/example/resource-10",
+                  "title": "Recurso de prueba 10",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-11",
+                  "url": "https://github.com/example/resource-11",
+                  "title": "Recurso de prueba 11",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-12",
+                  "url": "https://github.com/example/resource-12",
+                  "title": "Recurso de prueba 12",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-13",
+                  "url": "https://github.com/example/resource-13",
+                  "title": "Recurso de prueba 13",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-14",
+                  "url": "https://github.com/example/resource-14",
+                  "title": "Recurso de prueba 14",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-15",
+                  "url": "https://github.com/example/resource-15",
+                  "title": "Recurso de prueba 15",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-16",
+                  "url": "https://github.com/example/resource-16",
+                  "title": "Recurso de prueba 16",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-17",
+                  "url": "https://github.com/example/resource-17",
+                  "title": "Recurso de prueba 17",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-18",
+                  "url": "https://github.com/example/resource-18",
+                  "title": "Recurso de prueba 18",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-19",
+                  "url": "https://github.com/example/resource-19",
+                  "title": "Recurso de prueba 19",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-20",
+                  "url": "https://github.com/example/resource-20",
+                  "title": "Recurso de prueba 20",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-21",
+                  "url": "https://github.com/example/resource-21",
+                  "title": "Recurso de prueba 21",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-22",
+                  "url": "https://github.com/example/resource-22",
+                  "title": "Recurso de prueba 22",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-23",
+                  "url": "https://github.com/example/resource-23",
+                  "title": "Recurso de prueba 23",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-24",
+                  "url": "https://github.com/example/resource-24",
+                  "title": "Recurso de prueba 24",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-25",
+                  "url": "https://github.com/example/resource-25",
+                  "title": "Recurso de prueba 25",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-26",
+                  "url": "https://github.com/example/resource-26",
+                  "title": "Recurso de prueba 26",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-27",
+                  "url": "https://github.com/example/resource-27",
+                  "title": "Recurso de prueba 27",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-28",
+                  "url": "https://github.com/example/resource-28",
+                  "title": "Recurso de prueba 28",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-29",
+                  "url": "https://github.com/example/resource-29",
+                  "title": "Recurso de prueba 29",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-30",
+                  "url": "https://github.com/example/resource-30",
+                  "title": "Recurso de prueba 30",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-31",
+                  "url": "https://github.com/example/resource-31",
+                  "title": "Recurso de prueba 31",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-32",
+                  "url": "https://github.com/example/resource-32",
+                  "title": "Recurso de prueba 32",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-33",
+                  "url": "https://github.com/example/resource-33",
+                  "title": "Recurso de prueba 33",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-34",
+                  "url": "https://github.com/example/resource-34",
+                  "title": "Recurso de prueba 34",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-35",
+                  "url": "https://github.com/example/resource-35",
+                  "title": "Recurso de prueba 35",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-36",
+                  "url": "https://github.com/example/resource-36",
+                  "title": "Recurso de prueba 36",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-37",
+                  "url": "https://github.com/example/resource-37",
+                  "title": "Recurso de prueba 37",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-38",
+                  "url": "https://github.com/example/resource-38",
+                  "title": "Recurso de prueba 38",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-39",
+                  "url": "https://github.com/example/resource-39",
+                  "title": "Recurso de prueba 39",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-40",
+                  "url": "https://github.com/example/resource-40",
+                  "title": "Recurso de prueba 40",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-41",
+                  "url": "https://github.com/example/resource-41",
+                  "title": "Recurso de prueba 41",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-42",
+                  "url": "https://github.com/example/resource-42",
+                  "title": "Recurso de prueba 42",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-43",
+                  "url": "https://github.com/example/resource-43",
+                  "title": "Recurso de prueba 43",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-44",
+                  "url": "https://github.com/example/resource-44",
+                  "title": "Recurso de prueba 44",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                },
+                {
+                  "id": "demo-45",
+                  "url": "https://github.com/example/resource-45",
+                  "title": "Recurso de prueba 45",
+                  "createdAt": "2026-12-03T00:00:00.000Z"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

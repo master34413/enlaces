@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script src="/theme-init.js"></script>
+    <title>Guardar en Enlaces</title>
+  </head>
+  <body class="capture-body">
+    <header class="capture-header"><div><strong>Enlaces</strong><h1>Guardar enlace</h1></div><button id="open-library" type="button" class="button small">Abrir biblioteca ↗</button></header>
+    <main id="capture-main">
+      <p id="capture-status" role="status">Abriendo tu biblioteca…</p>
+      <form id="capture-form" hidden>
+        <label class="field"><span>URL</span><input name="url" type="url" required placeholder="https://ejemplo.com" autocomplete="url"></label>
+        <label class="field"><span>Título</span><input name="title" placeholder="Título del enlace" maxlength="1000"></label>
+        <label class="field"><span>Organización</span><select name="organization" required></select></label>
+        <label class="field"><span>Espacio</span><select name="space" required></select></label>
+        <label class="field"><span>Buscar colección</span><input id="capture-search" type="search" placeholder="Filtrar destinos…" autocomplete="off"></label>
+        <label class="field"><span>Colección</span><select name="collection" required></select></label>
+        <div id="capture-tags" class="tag-editor"></div>
+        <div id="capture-create" class="capture-create" hidden><label class="field"><span id="create-label">Nombre</span><input id="create-name" maxlength="120"></label><div class="capture-buttons"><button id="create-confirm" type="button" class="button small">Crear</button><button id="create-cancel" type="button" class="button quiet small">Cancelar</button></div></div>
+        <div class="capture-buttons"><button data-create="organization" type="button" class="button quiet small">+ Organización</button><button data-create="space" type="button" class="button quiet small">+ Espacio</button><button data-create="collection" type="button" class="button quiet small">+ Colección</button></div>
+        <p id="capture-error" class="error" role="alert" hidden></p>
+        <button id="capture-submit" type="submit" class="button primary">Guardar enlace</button>
+      </form>
+    </main>
+    <script type="module" src="/src/extension/popup.js"></script>
+  </body>
+</html>

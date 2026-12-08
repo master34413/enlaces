@@ -1,0 +1,25 @@
+{
+  "name": "enlaces-local",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
+    "build": "vite build",
+    "build:extension": "vite build --mode extension",
+    "package:extension": "npm run build:extension && node scripts/package-extension.mjs",
+    "test:extension": "node scripts/check-extension.mjs",
+    "start": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "node --test",
+    "audit:layout": "node scripts/layout-shifts.cjs run scripts/layout-shifts.config.cjs",
+    "audit:layout:check": "node scripts/check-layout-shifts.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "vite": "^8.1.0"
+  },
+  "dependencies": {
+    "lucide-static": "^1.87.0"
+  }
+}
