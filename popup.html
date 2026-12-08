@@ -1,30 +1,26 @@
 <!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <script src="/theme-init.js"></script>
-    <title>Guardar en Enlaces</title>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+    <script src="/theme-init.js"></script><title>Guardar en Enlaces</title>
   </head>
   <body class="capture-body">
-    <header class="capture-header"><div><strong>Enlaces</strong><h1>Guardar enlace</h1></div><button id="open-library" type="button" class="button small">Abrir biblioteca ↗</button></header>
+    <header class="capture-header"><h1><span class="capture-brand-icon" data-icon="link"></span>Enlaces</h1><div class="capture-tools"><div class="capture-theme" role="group" aria-label="Apariencia"><button type="button" data-theme-choice="light" aria-label="Modo claro" aria-pressed="false" title="Modo claro"><span data-icon="sun"></span></button><button type="button" data-theme-choice="dark" aria-label="Modo oscuro" aria-pressed="false" title="Modo oscuro"><span data-icon="moon"></span></button></div><button id="open-library" type="button" class="capture-icon" aria-label="Abrir biblioteca" title="Abrir biblioteca"><span data-icon="arrow"></span></button></div></header>
     <main id="capture-main">
-      <p id="capture-status" role="status">Abriendo tu biblioteca…</p>
+      <p id="capture-status" role="status" class="sr-only" tabindex="-1">Abriendo tu biblioteca…</p>
       <form id="capture-form" hidden>
-        <label class="field"><span>URL</span><input name="url" type="url" required placeholder="https://ejemplo.com" autocomplete="url"></label>
-        <label class="field"><span>Título</span><input name="title" placeholder="Título del enlace" maxlength="1000"></label>
-        <label class="field"><span>Organización</span><select name="organization" required></select></label>
-        <label class="field"><span>Espacio</span><select name="space" required></select></label>
-        <label class="field"><span>Buscar colección</span><input id="capture-search" type="search" placeholder="Filtrar destinos…" autocomplete="off"></label>
-        <label class="field"><span>Colección</span><select name="collection" required></select></label>
-        <div id="capture-tags" class="tag-editor"></div>
-        <div id="capture-create" class="capture-create" hidden><label class="field"><span id="create-label">Nombre</span><input id="create-name" maxlength="120"></label><div class="capture-buttons"><button id="create-confirm" type="button" class="button small">Crear</button><button id="create-cancel" type="button" class="button quiet small">Cancelar</button></div></div>
-        <div class="capture-buttons"><button data-create="organization" type="button" class="button quiet small">+ Organización</button><button data-create="space" type="button" class="button quiet small">+ Espacio</button><button data-create="collection" type="button" class="button quiet small">+ Colección</button></div>
+        <section class="capture-page" aria-label="Página actual"><div class="capture-kicker"><span data-icon="monitor"></span>PÁGINA ACTUAL</div><div class="capture-page-row"><div class="capture-page-copy"><h2 id="page-title">Nueva dirección web</h2><p id="page-domain">Pega un enlace para guardarlo</p></div><img id="page-image" alt="" width="68" height="68" hidden></div><div class="capture-page-tools"><button id="edit-page" type="button"><span data-icon="pencil"></span>Editar título o URL</button><button id="capture-preview" type="button"><span data-icon="image"></span>Obtener imagen</button></div><p id="preview-status" role="status" hidden></p></section>
+        <section id="capture-edit" class="capture-edit" aria-label="Editar enlace" hidden><h2>Editar enlace</h2><p>Ajusta el título o la dirección antes de guardar.</p><div class="capture-edit-fields"><label class="field"><span>Título</span><textarea name="title" rows="2" maxlength="1000" placeholder="Título del enlace"></textarea></label><label class="field"><span>URL</span><input name="url" type="url" placeholder="https://ejemplo.com" autocomplete="url"></label></div><button id="edit-apply" type="button" class="button primary">Aplicar cambios</button><button id="edit-cancel" type="button" class="button">Cancelar</button></section>
+        <section class="capture-destination"><h2>Guardar en</h2><div class="capture-context"><label class="field"><span>Organización</span><select name="organization" required></select></label><label class="field"><span>Espacio</span><select name="space" required></select></label></div><div class="field"><span id="collection-label">Colección</span><select name="collection" aria-label="Colección" tabindex="-1" hidden></select><button id="collection-trigger" type="button" popovertarget="collection-popover" aria-labelledby="collection-label collection-name" aria-haspopup="dialog"><span data-icon="folderOpen"></span><span id="collection-name">Sin clasificar</span><small id="collection-count"></small><span data-icon="down"></span></button></div></section>
+        <section class="capture-tags"><div class="capture-section-label"><span>Etiquetas</span><small>Opcional</small></div><div id="capture-tag-summary"></div><button id="tag-add" type="button" popovertarget="tag-popover"><span data-icon="plus"></span>Añadir</button></section>
         <p id="capture-error" class="error" role="alert" hidden></p>
-        <button id="capture-submit" type="submit" class="button primary">Guardar enlace</button>
+        <footer class="capture-footer"><button id="capture-submit" type="submit" class="button primary">Guardar enlace</button><small>Se guarda en este navegador.</small></footer>
       </form>
+      <section id="capture-success" hidden><div class="capture-success-heading"><span class="capture-check" data-icon="check"></span><h2>Enlace guardado</h2><p id="saved-destination"></p></div><div class="capture-page"><div class="capture-kicker" id="saved-path"></div><h3 id="saved-title"></h3><small id="saved-domain"></small></div><button id="open-saved" type="button" class="button primary">Abrir colección ↗</button><button id="capture-another" type="button" class="button">Guardar otro enlace</button><small>Puedes cerrar este panel cuando quieras.</small></section>
     </main>
+    <div id="collection-popover" popover="auto" role="dialog" aria-label="Elegir colección"><label class="capture-search"><span data-icon="search"></span><input id="capture-search" type="search" placeholder="Buscar colección…" aria-label="Buscar colección" autocomplete="off"></label><div id="collection-options" role="listbox" aria-label="Colecciones"></div><button data-create="collection" type="button" class="capture-create-link"><span data-icon="plus"></span>Crear colección</button></div>
+    <div id="tag-popover" popover="auto" role="dialog" aria-label="Etiquetas del enlace"><div id="capture-tags" class="tag-editor"></div><button type="button" class="button small" popovertarget="tag-popover" popovertargetaction="hide">Listo</button></div>
+    <dialog id="capture-create" aria-labelledby="create-label"><h2 id="create-label">Crear destino</h2><label class="field"><span>Nombre</span><input id="create-name" maxlength="120" autocomplete="off"></label><p id="create-error" class="error" role="alert" hidden></p><div class="capture-buttons"><button id="create-cancel" type="button" class="button">Cancelar</button><button id="create-confirm" type="button" class="button primary">Crear</button></div></dialog>
     <script type="module" src="/src/extension/popup.js"></script>
   </body>
 </html>

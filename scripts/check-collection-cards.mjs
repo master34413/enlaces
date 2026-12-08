@@ -31,10 +31,10 @@ for (const width of [2560,1440,1024,768,390,320]) {
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.equal(await page.evaluate(()=>window.cardXss),undefined);
   assert.equal(await cards.first().locator('.link-card-preview img').count(),0);
-  assert.ok((await cards.first().locator('pre').textContent()).includes('<img'));
+  assert.ok((await cards.first().locator('.link-card-notes').textContent()).includes('<img'));
   assert.equal(await cards.nth(1).locator('time').count(),0);
   assert.equal(await cards.nth(3).locator('.link-card-notes').count(),0);
-  assert.equal(await page.locator('.link-card-preview[tabindex="-1"][aria-hidden=true]').count(),60);
+  assert.equal(await page.locator('.link-card-preview').count(),0,'No empty image areas without a cached preview');
   const originalIds = await cards.evaluateAll(nodes=>nodes.map(node=>node.dataset.linkId));
   const refs = await cards.evaluateAll(nodes=>{window.originalCards=nodes;window.originalImages=nodes.map(node=>node.querySelector('img'));return nodes.length;});
   assert.equal(refs,60);

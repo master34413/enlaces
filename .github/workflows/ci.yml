@@ -17,6 +17,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run package:extension
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:extension
+      - run: npm run test:previews
       - uses: actions/upload-artifact@v4
         with:
           name: enlaces-extension

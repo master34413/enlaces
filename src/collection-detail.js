@@ -3,6 +3,7 @@ import { domain, inboxId } from './library.js';
 import { colors, orderedLinks, sortModes } from './collection-actions.js';
 import { linkTags } from './tags.js';
 import { searchLinks } from './search-index.js';
+import { previewInfo } from './preview-client.js';
 import { action, dragHandle, heading, html, iconButton, outbound, quantity, siteIcon, tagChips } from './views.js';
 
 const signatures = new WeakMap();
@@ -13,25 +14,21 @@ function linkCard(library, collection, link) {
   const note = [link.meta?.note, link.meta?.notes, link.meta?.description]
     .find(value => typeof value === 'string' && value.trim())?.trim().slice(0, 600) || '';
   const host = domain(link.url);
-  const video = /(^|\.)(youtube\.com|youtu\.be|vimeo\.com)$/.test(host.replace(/^www\./, ''));
+  const image = previewInfo(link.url);
+  const description = note || image?.description || '';
   const date = typeof link.createdAt === 'string' ? new Date(link.createdAt) : null;
   const timestamp = date && Number.isFinite(date.getTime())
     ? `<time datetime="${html(date.toISOString())}">Guardado el ${html(dates.format(date))}</time>` : '';
-  const preview = note.includes('\n') ? `<pre>${html(note.slice(0, 320))}</pre>` : icon(video ? 'play' : 'globe');
   return `<li class="link-card-item" data-link-id="${html(link.id)}" data-collection="${html(collection.id)}" data-link-card>
     <article class="link-card" aria-label="${html(link.title)}">
-      ${outbound(link, '', 'link-card-preview', 'tabindex="-1" aria-hidden="true"')}${preview}</a>
       <div class="link-card-content">
-        <h3>${outbound(link, '', 'link-card-title', `title="${html(link.title)}"`)}${html(link.title)}</a></h3>
-        <div class="link-card-domain">${siteIcon(link)}<span title="${html(host)}">${html(host)}</span></div>
-        ${note ? `<p class="link-card-notes">${html(note)}</p>` : ''}
-        ${tagChips(library, link, collection.id)}
-        <footer class="link-card-footer">
-          ${dragHandle('link', link.id, collection.id, `Mover ${link.title}`)}
-          ${timestamp}
-          <div class="link-card-actions">${outbound(link, `Abrir ${link.title} en otra pestaña`, 'icon-button')}${icon('arrow')}</a>
-          ${iconButton(`Acciones de ${link.title}`, 'link-menu', link.id, 'more', `aria-haspopup="true" data-collection="${html(collection.id)}"`)}</div>
-        </footer>
+        <header class="link-card-header"><div class="link-card-domain">${siteIcon(link)}<span title="${html(host)}">${html(host)}</span></div>
+          <div class="link-card-actions">${dragHandle('link', link.id, collection.id, `Mover ${link.title}`)}${outbound(link, `Abrir ${link.title} en otra pestaña`, 'icon-button')}${icon('arrow')}</a>
+          ${iconButton(`Acciones de ${link.title}`, 'link-menu', link.id, 'more', `aria-haspopup="true" data-collection="${html(collection.id)}"`)}</div></header>
+        <div class="link-card-middle"><div class="link-card-copy"><h3>${outbound(link, '', 'link-card-title', `title="${html(link.title)}"`)}${html(link.title)}</a></h3>
+        ${description ? `<p class="link-card-notes">${html(description)}</p>` : ''}</div>
+        ${image ? `${outbound(link, '', 'link-card-preview', 'tabindex="-1" aria-hidden="true"')}<img data-preview-url="${html(link.url)}" data-preview-version="${image.updatedAt}" alt="" width="96" height="88" loading="lazy" decoding="async"></a>` : ''}</div>
+        <footer class="link-card-footer">${tagChips(library, link, collection.id)}${timestamp}</footer>
       </div>
     </article>
   </li>`;

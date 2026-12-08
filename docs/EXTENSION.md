@@ -18,10 +18,20 @@ Si descargaste el ZIP de distribución, extráelo a una carpeta permanente y car
 
 - En una página web, pulsa el icono **Guardar en Enlaces** o el atajo **Alt+Shift+S**. El panel toma la URL y título de la pestaña activa al invocarlo. Puedes editarlos antes de guardar.
 - Elige organización, espacio y colección. El último destino se recuerda. Puedes filtrar colecciones por nombre y crear cualquiera de los tres niveles sin salir del panel.
+- El selector de colección abre un buscador y la opción **Crear colección**. Los selectores de organización y espacio incluyen su respectiva opción de creación. **Editar título o URL** abre una vista breve con **Aplicar cambios** y **Cancelar**.
+- Los botones de sol/luna cambian entre claro y oscuro, comparten la preferencia con la biblioteca y conservan la selección al reabrir.
 - Añade etiquetas y pulsa **Guardar enlace**. El panel confirma el guardado; el enlace aparece también en las nuevas pestañas que ya estaban abiertas.
 - Haz clic derecho sobre una página o enlace web y elige **Guardar en Enlaces** para abrir el formulario con esa dirección. Al guardar un hipervínculo, se usa el dominio como título si no escribes uno; no se consulta el contenido remoto.
 - **Abrir biblioteca** lleva al destino del enlace recién guardado o a la biblioteca si todavía no se guardó.
 - Los protocolos internos (`chrome://`, `file:`, etc.) no se guardan. El formulario permite pegar manualmente otra URL http/https.
+
+## Imágenes de los enlaces
+
+Pulsa **Obtener imagen** en el panel para activar las vistas previas. El navegador pide un permiso opcional de acceso a sitios web. Se busca `og:image` o una imagen de Twitter y se guarda una copia local; también se consulta una descripción si existe. No se sustituye el título que hayas escrito o importado.
+
+Después de activarlas, guardar nuevos enlaces intenta obtener la imagen en segundo plano: el guardado no espera al sitio. Para enlaces antiguos, abre **··· → Actualizar vista previa**. Si una página no proporciona una imagen válida, la ficha utiliza el espacio para el texto. No se amplía el favicon.
+
+Las vistas previas ya almacenadas funcionan sin conexión. La caché está limitada a 160 imágenes / 32 MiB y no viaja dentro de los respaldos JSON. Para desactivar las consultas, retira el permiso de sitios desde los detalles de la extensión. Consulta [privacidad](PRIVACY.md).
 
 ## Migrar tu PWA
 
@@ -47,5 +57,7 @@ Exporta un respaldo, recompila con `npm run build:extension` en la misma ruta, p
 `npm test` verifica operaciones y captura. Para la prueba de integración, instala un Chromium de Playwright compatible (`npx playwright-core install chromium`) y ejecuta `npm run test:extension`. También puedes indicar su ejecutable mediante la variable `EXTENSION_CHROMIUM`. Siempre usa un perfil nuevo bajo `.tmp/extension/`.
 
 La prueba integra nueva pestaña real, creación de destinos, etiquetas, duplicados, almacenamiento compartido, último destino, traspaso de captura contextual y actualización de una biblioteca abierta. El traspaso contextual usa un payload de prueba en `chrome.storage.session`; el clic físico del menú del navegador y el atajo se deben verificar manualmente en el navegador de destino.
+
+`npm run test:previews` usa un servidor de prueba local, un dominio de prueba resuelto a loopback y un perfil aislado. Comprueba que sin permiso no se hacen solicitudes, y después simula solo la comprobación de permiso para probar HTTP, lectura de metadatos, decodificación y compresión de imagen reales, caché y recarga sin conexión. El diálogo nativo de concesión opcional no se automatiza ni se considera verificado por esta prueba.
 
 Fuentes: [override de páginas](https://developer.chrome.com/docs/extensions/develop/ui/override-chrome-pages), [activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [contextMenus](https://developer.chrome.com/docs/extensions/reference/api/contextMenus), [CSP de extensiones](https://developer.chrome.com/docs/extensions/reference/manifest/content-security-policy).

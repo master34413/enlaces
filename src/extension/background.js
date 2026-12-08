@@ -16,5 +16,6 @@ async function openCapture(page) {
   const expired = Object.entries(records).filter(([key, value]) => key.startsWith('capture:') && Date.now() - (value?.createdAt || 0) > 3600000).map(([key]) => key);
   if (expired.length) await chrome.storage.session.remove(expired);
   await chrome.storage.session.set({ [id]: { ...page, createdAt: Date.now() } });
-  await chrome.windows.create({ url: chrome.runtime.getURL(`popup.html?capture=${encodeURIComponent(id)}`), type: 'popup', width: 440, height: 700 });
+  await chrome.windows.create({ url: chrome.runtime.getURL(`popup.html?capture=${encodeURIComponent(id)}`), type: 'popup', width: 432, height: 680 });
 }
+import './preview-worker.js';

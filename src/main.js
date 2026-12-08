@@ -15,6 +15,7 @@ import { warmSearch } from './search-index.js';
 import { setupQuickCapture } from './quick-capture.js';
 import { setupCollectionDrag } from './collection-drag.js';
 import { renderCollectionDetail } from './collection-detail.js';
+import { hydratePreviews, previewAvailable, refreshPreviewCatalog, requestPreview, watchPreviews } from './preview-client.js';
 import { colors, sortModes, checkedName, convertCollection, findLink, moveCollection, orderedLinks, quickLink, transferLink, undoCollectionChange } from './collection-actions.js';
 import { mountTagEditor } from './tag-editor.js';
 import { assignTagNames, createTag, findTag, invalidateTags, removeTag, renameTag, restoreTag, tagIndex } from './tags.js';
@@ -62,6 +63,7 @@ let committing = false;
 let toastTimer;
 let toastDuration = 4500;
 let ready = false;
+watchPreviews(() => { if (ready) renderContent(); });
 let menuTrigger;
 let pointerMenuToggle;
 let tagEditor;
@@ -180,6 +182,7 @@ function renderContentNow() {
   document.title = `${main.querySelector('h1').textContent} · ${library.name} · Enlaces`;
   collectionScroll.restore();
   quickCapture.restore();
+  void hydratePreviews(main);
   const search = document.querySelector('#search');
   search.placeholder = route.kind === 'tags' ? 'Buscar etiquetas' : route.kind === 'collection' ? 'Buscar en esta colección' : route.kind === 'tag' ? 'Buscar en esta etiqueta' : `Buscar en ${library.name}`;
   search.setAttribute('aria-label', search.placeholder);
@@ -261,6 +264,7 @@ function showMenu(button, kind) {
       ['Mover a posición…', 'position-link', 'sort'],
       ['Subir enlace', 'raise-link', 'up'], ['Bajar enlace', 'lower-link', 'down'],
       ['Copiar URL', 'copy-link', 'copy'],
+      ...(previewAvailable() ? [['Actualizar vista previa', 'update-preview', 'image']] : []),
       ['Eliminar enlace', 'delete-link', 'trash'],
     ],
     collection: [
@@ -872,6 +876,15 @@ document.addEventListener('click', async (event) => {
       case 'collection-menu': showMenu(target, 'collection'); break;
       case 'space-menu': showMenu(target, 'space'); break;
       case 'delete-link': await deleteLink(id, context); break;
+      case 'update-preview': {
+        const item = getLink(library, id, context);
+        if (!item) throw domainError('El enlace ya no está disponible.');
+        const pending = requestPreview(item.link.url, {ask:true});
+        notify('Obteniendo imagen. Puedes seguir usando tu biblioteca.');
+        const result = await pending;
+        notify(result.ok ? 'Vista previa guardada para usarla sin conexión.' : result.error);
+        break;
+      }
       case 'copy-link': {
         const item = getLink(library, id, context);
         if (!item) throw domainError('El enlace ya no está disponible.');
@@ -1006,6 +1019,7 @@ channel?.addEventListener('message', async () => {
 app.innerHTML = '<main id="contenido"><p class="loading">Abriendo la biblioteca…</p></main>';
 try {
   workspace = await readLibrary();
+  await refreshPreviewCatalog();
   ready = true;
   render();
 } catch {

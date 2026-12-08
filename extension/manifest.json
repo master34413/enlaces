@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Enlaces — Nueva pestaña y colecciones",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tu biblioteca local en cada nueva pestaña. Guarda enlaces y organízalos en organizaciones, espacios y colecciones.",
   "minimum_chrome_version": "120",
   "permissions": ["activeTab", "contextMenus", "storage", "unlimitedStorage"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "chrome_url_overrides": { "newtab": "index.html" },
   "action": { "default_title": "Guardar en Enlaces", "default_popup": "popup.html", "default_icon": "icons/icon-192.png" },
   "background": { "service_worker": "background.js", "type": "module" },

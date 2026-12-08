@@ -1,7 +1,7 @@
 {
   "name": "enlaces-local",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "build:extension": "vite build --mode extension",
     "package:extension": "npm run build:extension && node scripts/package-extension.mjs",
     "test:extension": "node scripts/check-extension.mjs",
+    "test:previews": "node scripts/check-extension-previews.mjs",
     "start": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "node --test",
     "audit:layout": "node scripts/layout-shifts.cjs run scripts/layout-shifts.config.cjs",

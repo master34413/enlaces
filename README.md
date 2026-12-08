@@ -15,7 +15,9 @@ Local-first, open-source new-tab extension and bookmark organizer. Built with va
 - Importar exportaciones compatibles de Toby y respaldos de Enlaces; exportar JSON con toda la biblioteca.
 - Uso sin conexión. Sin analítica ni sincronización con servidores.
 
-Las vistas previas muestran un icono neutro/de vídeo o una nota importada. No se obtienen imágenes remotas ni títulos mediante scraping.
+Las tarjetas utilizan la vista **Ficha lateral**: dominio y acciones arriba, título y descripción a la izquierda y miniatura opcional a la derecha. Sin imagen, el texto ocupa todo el ancho. El panel de captura tiene modos claro/oscuro y edición de título/URL desplegable.
+
+Las imágenes de vista previa son opcionales. Actívalas desde **Obtener imagen** en el panel o **Actualizar vista previa** en el menú de un enlace. El navegador solicita permiso para consultar los sitios; después, también se intentan obtener imágenes al guardar nuevos enlaces. Las imágenes quedan en una caché local y los títulos existentes no se reemplazan.
 
 ## Instalar la extensión
 
@@ -33,7 +35,7 @@ npm run build:extension
 
 No necesitas ejecutar un servidor. La integración se prueba en Chromium. Helium, Chrome, Edge y otros navegadores Chromium pueden cargar extensiones compatibles según sus ajustes y políticas. Firefox y Safari no están verificados. No hay publicación en tiendas de extensiones todavía.
 
-Para generar un ZIP: `npm run package:extension`. El resultado es `release/enlaces-extension-1.0.0.zip`: extráelo a una carpeta permanente y carga esa carpeta. El ZIP contiene la compilación y licencias, sin bibliotecas personales.
+Para generar un ZIP: `npm run package:extension`. El resultado es `release/enlaces-extension-1.1.0.zip`: extráelo a una carpeta permanente y carga esa carpeta. El ZIP contiene la compilación y licencias, sin bibliotecas personales.
 
 Consulta [instalación, uso y migración](docs/EXTENSION.md).
 

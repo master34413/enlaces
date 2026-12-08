@@ -37,9 +37,10 @@ import palette from 'lucide-static/icons/palette.svg?raw';
 import globe from 'lucide-static/icons/globe.svg?raw';
 import play from 'lucide-static/icons/play.svg?raw';
 import copy from 'lucide-static/icons/copy.svg?raw';
+import image from 'lucide-static/icons/image.svg?raw';
 
 const icons = {
-  grip, sort, palette, globe, play, copy,
+  grip, sort, palette, globe, play, copy, image,
   arrow, chevron, collapse, expand, switcher, layers, check, down, up, close, disk, download, file, folder,
   folderOpen, folderPlus, grid, inbox, link, menu, more, move, pencil, plus, search, trash, upload, panelClose, panelOpen, tags, sun, moon, monitor,
 };
