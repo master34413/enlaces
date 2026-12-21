@@ -25,7 +25,7 @@ const page = await context.newPage();
 await page.goto(baseURL);
 await page.locator('h1').waitFor();
 await page.evaluate(async (workspace) => {
-  const request = indexedDB.open('enlaces-local', 1);
+  const request = indexedDB.open('enlaces-local');
   const db = await new Promise((resolve,reject) => { request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error); });
   await new Promise((resolve,reject) => { const tx=db.transaction('library','readwrite'); tx.objectStore('library').put(workspace,'main'); tx.oncomplete=resolve; tx.onabort=()=>reject(tx.error); });
   localStorage.setItem('enlaces:theme','light');

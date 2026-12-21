@@ -3,11 +3,14 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { extensionManifest } from './scripts/extension-manifest.mjs';
+
 // Include the actual build output and public assets in each atomic offline release.
 export default defineConfig(({ mode }) => ({
   base: './',
-  build: mode === 'extension' ? {
-    outDir: 'dist-extension',
+  define: { __ORGANUM_GECKO__: JSON.stringify(mode === 'firefox') },
+  build: ['extension', 'firefox'].includes(mode) ? {
+    outDir: mode === 'firefox' ? 'dist-extension-firefox' : 'dist-extension',
     rollupOptions: {
       input: { index: resolve('index.html'), popup: resolve('popup.html'), background: resolve('src/extension/background.js') },
       output: { entryFileNames: chunk => chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js' },
@@ -18,9 +21,18 @@ export default defineConfig(({ mode }) => ({
     apply: 'build',
     enforce: 'post',
     generateBundle(_, bundle) {
-      if (mode === 'extension') {
-        const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
-        manifest.version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+      this.emitFile({ type:'asset', fileName:'STREAM-PARSER-LICENSE.txt', source:readFileSync('node_modules/@streamparser/json/LICENSE','utf8') });
+      if (['extension', 'firefox'].includes(mode)) {
+        const manifest = extensionManifest(mode);
+        for (const name of readdirSync('extension/site-icons')) {
+          if (/^[a-z]+\.(png|ico)$/.test(name)) this.emitFile({
+            type:'asset', fileName:'site-icons/'+name, source:readFileSync('extension/site-icons/'+name)
+          });
+        }
+        for (const lang of ['en','es']) {
+          const fileName = `_locales/${lang}/messages.json`;
+          this.emitFile({ type:'asset', fileName, source:readFileSync('extension/'+fileName,'utf8') });
+        }
         this.emitFile({ type: 'asset', fileName: 'manifest.json', source: JSON.stringify(manifest, null, 2) });
         this.emitFile({ type: 'asset', fileName: 'LICENSE', source: readFileSync('LICENSE', 'utf8') });
         this.emitFile({ type: 'asset', fileName: 'LUCIDE-LICENSE', source: readFileSync('node_modules/lucide-static/LICENSE', 'utf8') });

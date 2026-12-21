@@ -1,0 +1,22 @@
+/* V20: color belongs to the whole collection; the reading surface stays quiet. */
+:root[data-theme] .collection-card:not([data-color=neutral]){--muted:var(--theme-muted)}
+.collection-card:not([data-color=neutral]){background:var(--card-shell);border:1px solid var(--card-border);box-shadow:none}
+.collection-card:not([data-color=neutral]) .collection-head{background:var(--card-header);border-radius:10px;min-block-size:62px;color:var(--card-head-ink);margin-block-end:0;padding:6px 10px}
+.collection-card:not([data-color=neutral]) .collection-label>a{color:var(--card-head-ink)}
+.collection-card:not([data-color=neutral]) .collection-label>span{color:var(--card-head-secondary)}
+.collection-card:not([data-color=neutral]) .collection-head :is(.icon-button,.drag-handle){color:var(--card-head-secondary)}
+.collection-card:not([data-color=neutral]) .collection-head :is(.icon-button,.drag-handle):hover{background:color-mix(in oklab,var(--card-head-ink) 8%,var(--card-header));color:var(--card-head-ink)}
+.collection-card:not([data-color=neutral]) .folder-symbol{background:var(--card-icon);color:var(--card-icon-ink)}
+.collection-card:not([data-color=neutral]) .card-links{background:var(--card-body);border-radius:10px}
+.collection-card:not([data-color=neutral]) .card-link-row{background:transparent}
+.collection-card:not([data-color=neutral]) .card-link-row:is(:hover,:focus-within){background:var(--card-hover)}
+.collection-card:not([data-color=neutral]) .card-link-row .icon-button:hover{background:var(--card-hover)}
+.collection-card:not([data-color=neutral]) .collection-foot{background:var(--card-shell);border-radius:0 0 10px 10px}
+.collection-card:not([data-color=neutral]) .collection-foot :is(a,.button){color:var(--card-accent)}
+.collection-card:not([data-color=neutral]) .collection-foot .button:hover{background:var(--card-hover)}
+.collection-card:not([data-color=neutral]) .quick-capture{background:var(--card-body)}
+.collection-card:not([data-color=neutral]) .collection-head :focus-visible{outline-color:var(--card-head-ink)}
+.collection-card:not([data-color=neutral]) .collection-foot :focus-visible{outline-color:var(--card-accent)}
+.collection-card:not([data-color=neutral]).collapsed .collection-head{margin-block-end:0}
+@media(max-width:680px){.collection-card:not([data-color=neutral]) .collection-head{padding-inline:4px;gap:5px}.collection-card:not([data-color=neutral]) .collection-label{min-inline-size:0}}
+@media(forced-colors:active){.collection-card:not([data-color=neutral]){border-color:CanvasText}.collection-card:not([data-color=neutral]) .collection-head :is(a,span,button){color:CanvasText}}

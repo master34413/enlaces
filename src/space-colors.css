@@ -1,0 +1,47 @@
+[data-folder-color="gray"],.folder-palette:has(input[value="gray"]:checked) .folder-sample {--folder-light:#616976;--folder-dark:#ADB6C7}
+[data-folder-color="blue"],.folder-palette:has(input[value="blue"]:checked) .folder-sample {--folder-light:#2464C6;--folder-dark:#7EB4FF}
+[data-folder-color="purple"],.folder-palette:has(input[value="purple"]:checked) .folder-sample {--folder-light:#8241CB;--folder-dark:#C195FF}
+[data-folder-color="orange"],.folder-palette:has(input[value="orange"]:checked) .folder-sample {--folder-light:#C15409;--folder-dark:#FFA661}
+[data-folder-color="green"],.folder-palette:has(input[value="green"]:checked) .folder-sample {--folder-light:#137957;--folder-dark:#60D8AE}
+[data-folder-color="pink"],.folder-palette:has(input[value="pink"]:checked) .folder-sample {--folder-light:#BF396B;--folder-dark:#FF90BA}
+[data-folder-color="teal"],.folder-palette:has(input[value="teal"]:checked) .folder-sample {--folder-light:#007981;--folder-dark:#4BD4DD}
+[data-folder-color="amber"],.folder-palette:has(input[value="amber"]:checked) .folder-sample {--folder-light:#976604;--folder-dark:#F8CB59}
+[data-nav-icon=dashboard] {--nav-light:#2464c6;--nav-dark:#7eb4ff}
+[data-nav-icon=link] {--nav-light:#007981;--nav-dark:#4bd4dd}
+[data-nav-icon=tags] {--nav-light:#8241cb;--nav-dark:#c195ff}
+[data-nav-icon=bookmark] {--nav-light:#c15409;--nav-dark:#ffa661}
+[data-folder-color],.folder-sample {--folder:var(--folder-light)}
+[data-appearance=dark] :is([data-folder-color],.folder-sample) {--folder:var(--folder-dark)}
+.rail .nav-link[data-nav-icon]>svg {color:var(--nav-light);stroke-width:1.8}
+[data-appearance=dark] .rail .nav-link[data-nav-icon]>svg {color:var(--nav-dark)}
+body :is(.rail,.sidebar-space-list,.folder-palette) [data-folder-color]>svg:first-child,
+.folder-sample>svg {color:var(--folder);fill:color-mix(in srgb,currentColor 17%,transparent);stroke-width:1.8}
+body :is(.rail,.sidebar-space-list) a[data-folder-color][aria-current] {
+  background:color-mix(in srgb,var(--folder) 12%,var(--surface));font-weight:600
+}
+body :is(.rail,.sidebar-space-list) a[data-folder-color][aria-current]>svg:first-child {
+  fill:color-mix(in srgb,currentColor 32%,transparent);stroke-width:2
+}
+.rail .space-entry {position:relative;min-width:0;display:flex;align-items:center}
+.rail .space-entry .nav-link {flex:1;min-width:0;padding-inline-end:42px}
+.rail .space-entry .nav-count {position:absolute;inset-inline-end:13px}
+.rail .space-entry .icon-button {position:absolute;inset-inline-end:3px;inline-size:32px;min-block-size:32px}
+.rail .space-entry .nav-count {visibility:hidden}
+@media (hover:hover) and (pointer:fine) {
+  .rail .space-entry:not(:hover,:focus-within,:has([aria-current],[aria-expanded=true])) .icon-button {opacity:0}
+  .rail .space-entry:not(:hover,:focus-within,:has([aria-current],[aria-expanded=true])) .nav-count {visibility:visible}
+}
+.folder-palette {border:0;min-width:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.folder-palette ~ .form-error-slot:has([hidden]) {display:none}
+#dialog:has(.folder-palette) .dialog-header p {font-size:14px;line-height:1.45}
+.folder-sample {grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:8px;border-radius:13px;background:color-mix(in srgb,var(--folder) 12%,var(--surface))}
+.folder-sample strong {overflow-wrap:anywhere;font-size:16px}
+.folder-sample svg,.folder-palette label>svg:first-child {height:26px;width:26px;flex:none}
+.folder-palette label {position:relative;display:grid;justify-items:center;align-content:center;gap:6px;border:1px solid var(--line);min-height:78px;border-radius:12px;cursor:pointer;background:var(--subtle);font-size:14px}
+.folder-palette label:has(:checked) {background:color-mix(in srgb,var(--folder) 10%,var(--surface));border-color:var(--folder);box-shadow:inset 0 0 0 1px var(--folder)}
+.folder-palette input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.folder-palette label:has(:focus-visible) {outline:2px solid var(--focus);outline-offset:2px}
+.folder-palette label svg:last-child {position:absolute;top:6px;right:6px;width:14px;height:14px;color:var(--folder)}
+.folder-palette input:not(:checked) + svg {display:none}
+@media(max-width:420px){.folder-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(forced-colors:active){.folder-palette label:has(:checked){border:2px solid Highlight}}

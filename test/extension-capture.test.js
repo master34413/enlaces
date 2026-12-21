@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { capturePage } from '../src/extension/capture.js';
-import { emptyWorkspace, makeOrganization } from '../src/organizations.js';
+import { captureInbox, capturePage, organizeCapturedLink, captureLocations, moveExistingCapture, undoCaptureMove } from '../src/extension/capture.js';
+import { emptyWorkspace, exportWorkspace, makeOrganization } from '../src/organizations.js';
+import { parseImport, planWorkspaceImport } from '../src/imports.js';
+import { allLinks } from '../src/library.js';
+import { linkTags } from '../src/tags.js';
 
 test('extension capture targets the chosen organization and preserves its page title', () => {
   const workspace = emptyWorkspace();
@@ -25,4 +28,64 @@ test('extension capture rejects unsafe URLs, duplicate URLs and stale/foreign de
   assert.throws(()=>capturePage(workspace,{...target,collectionId:'deleted'}),/destino/);
   assert.throws(()=>capturePage(workspace,{...target,organizationId:'foreign'}),/destino/);
   assert.equal(workspace.organizations[0].spaces[0].collections[0].links.length,1);
+});
+
+test('quick save creates one collection per organization only on save and leaves imported/default collections untouched', () => {
+  const workspace=emptyWorkspace(), org=workspace.organizations[0];
+  workspace.organizations.push(makeOrganization('Trabajo','work'));
+  const original=structuredClone(org.spaces[0].collections);
+  assert.equal(captureInbox(org).collection,undefined);
+  assert.deepEqual(org.spaces[0].collections,original);
+  assert.throws(()=>capturePage(workspace,{organizationId:org.id,quickSave:true,url:'chrome://newtab'}),/http o https/);
+  assert.equal(captureInbox(org).collection,undefined);
+  const first=capturePage(workspace,{organizationId:org.id,quickSave:true,url:'https://example.org/one',title:'Primero'});
+  const second=capturePage(workspace,{organizationId:org.id,quickSave:true,url:'https://example.org/two'});
+  assert.equal(first.collectionId,second.collectionId);
+  assert.deepEqual(org.spaces[0].collections.find(col=>col.id==='inbox:personal'),original[0]);
+  const other=capturePage(workspace,{organizationId:'work',quickSave:true,url:'https://example.org/one'});
+  assert.notEqual(other.collectionId,first.collectionId);
+  assert.equal(captureInbox(workspace.organizations[1]).collection.links.length,1);
+});
+
+test('organize now preserves identity and quick save can also keep an organized URL', () => {
+  const workspace=emptyWorkspace(), org=workspace.organizations[0];
+  org.spaces[0].collections.push({id:'research',name:'Investigación',links:[]});
+  const saved=capturePage(workspace,{organizationId:org.id,quickSave:true,url:'https://example.org/item',title:'Título',tagNames:['Lectura']});
+  const original=structuredClone(captureInbox(org).collection.links[0]);
+  organizeCapturedLink(workspace,saved,{organizationId:org.id,collectionId:'research'});
+  assert.equal(captureInbox(org).collection.links.length,0);
+  assert.deepEqual(org.spaces[0].collections.find(col=>col.id==='research').links[0],original);
+  assert.equal(allLinks(org).length,1);
+  capturePage(workspace,{organizationId:org.id,quickSave:true,url:original.url});
+  assert.throws(()=>capturePage(workspace,{organizationId:org.id,quickSave:true,url:original.url}),/ya está guardado/);
+  org.spaces[0].collections[0].links ||= [];
+  const another={id:'imported-duplicate',organizationId:org.id};
+  org.spaces[0].collections.find(col=>col.id==='inbox:personal').links.push({...original,id:another.id});
+  assert.throws(()=>organizeCapturedLink(workspace,another,{organizationId:org.id,collectionId:'research'}),/ya está/);
+  assert.equal(allLinks(org).length,3);
+});
+
+test('organizing into another organization preserves link identity and maps tag names to its own catalog', () => {
+  const workspace=emptyWorkspace(), org=workspace.organizations[0];
+  workspace.organizations.push(makeOrganization('Trabajo','work'));
+  const saved=capturePage(workspace,{organizationId:org.id,quickSave:true,url:'https://example.org/item',tagNames:['Lectura']});
+  const result=organizeCapturedLink(workspace,saved,{organizationId:'work',quickSave:true});
+  assert.equal(result.id,saved.id);
+  assert.equal(allLinks(org).length,0);
+  const work=workspace.organizations[1], link=allLinks(work)[0].link;
+  assert.deepEqual(linkTags(work,link).map(tag=>tag.name),['Lectura']);
+  assert.notEqual(link.tagIds[0],org.tags[0].id);
+});
+
+test('Organizar después identity survives a renamed/moved collection and backup round trip', () => {
+  const workspace=emptyWorkspace(), org=workspace.organizations[0];
+  capturePage(workspace,{organizationId:org.id,quickSave:true,url:'https://example.org/item'});
+  captureInbox(org).collection.name='Mis pendientes';
+  const restored=planWorkspaceImport(emptyWorkspace(),parseImport(JSON.stringify(exportWorkspace(workspace)))).next;
+  const organization=restored.organizations.find(item=>item.id===org.id);
+  assert.equal(captureInbox(organization).collection.name,'Mis pendientes');
+  const before=organization.spaces[0].collections.length;
+  capturePage(restored,{organizationId:org.id,quickSave:true,url:'https://example.org/next'});
+  assert.equal(organization.spaces[0].collections.length,before);
+  assert.equal(captureInbox(organization).collection.links.length,2);
 });

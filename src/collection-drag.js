@@ -1,7 +1,9 @@
+import { tr } from './i18n.js';
 import { findCollection } from './library.js';
 import { orderedLinks } from './collection-actions.js';
 import { motionMs } from './motion.js';
 import { gridInsertion } from './grid-insertion.js';
+import { sortableCollections, spaceSortMode } from './space-order.js';
 
 export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, move, notify }) {
   let dragged, target, hoverTimer, hoverId, frame, pointer, ghost;
@@ -32,8 +34,18 @@ export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, m
     if (!dragged || !element || !app.contains(element)) { setMarks(); clearTimeout(hoverTimer); hoverId = null; return; }
     if (dragged.kind === 'collection') {
       const space = element.closest('[data-drop-space]');
-      setMarks(space ? [[space, 'drop-target']] : []);
-      if (space) target = { spaceId: space.dataset.dropSpace };
+      const from = findCollection(getLibrary(),dragged.id);
+      if(space&&space.dataset.dropSpace!==from?.space.id){setMarks([[space,'drop-target']]);target={spaceId:space.dataset.dropSpace};return;}
+      const grid=element.closest('[data-space-collections]');
+      if(!grid||grid.dataset.spaceCollections!==from?.space.id||spaceSortMode(from.space)!=='manual'){setMarks();return;}
+      const eligible=sortableCollections(from.space),ids=new Set(eligible.map(c=>c.id));
+      const nodes=[...grid.children].filter(n=>ids.has(n.dataset.collectionCard));
+      const insertion=gridInsertion(nodes.map(node=>{const r=node.getBoundingClientRect();return{id:node.dataset.collectionCard,left:r.left,top:r.top,width:r.width,height:r.height};}),x,y,getComputedStyle(grid).direction==='rtl');
+      if(!insertion){setMarks();return;}
+      const row=nodes.find(n=>n.dataset.collectionCard===insertion.id),index=eligible.findIndex(c=>c.id===insertion.id);
+      row.dataset.dropAxis=insertion.axis;
+      target={spaceId:from.space.id,beforeId:insertion.after?eligible[index+1]?.id||'':insertion.id};
+      setMarks([[row,insertion.after?'drop-after':'drop-before']]);
       return;
     }
     const card = element.closest('[data-collection-card]');
@@ -68,7 +80,7 @@ export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, m
     if (!dragged) return;
     if (pointer && time - last > 30) {
       const element = document.elementFromPoint(pointer.x, pointer.y);
-      const region = element?.closest('.card-links, .navigation');
+      const region = element?.closest(dragged.kind==='collection'?'.navigation':'.card-links, .navigation');
       if (region) {
         const rect = region.getBoundingClientRect();
         const speed = pointer.y < rect.top + 36 ? -12 : pointer.y > rect.bottom - 36 ? 12 : 0;
@@ -83,7 +95,8 @@ export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, m
   }
   function begin(handle) {
     if (dragged || dropping) return false;
-    if (getQuery().trim()) { notify('Quita el filtro para arrastrar y ordenar. Puedes usar Mover enlace desde su menú.'); return false; }
+    if (getQuery().trim()) { notify(tr("Quita el filtro para arrastrar y ordenar. Puedes usar Mover enlace desde su menú.")); return false; }
+    if(handle.dataset.dragKind==='collection'&&spaceSortMode(findCollection(getLibrary(),handle.dataset.id)?.space||{collections:[]})!=='manual'){notify(tr("Selecciona Manual en Ordenar colecciones para elegir una posición."));return false;}
     dragged = { kind: handle.dataset.dragKind, id: handle.dataset.id, orgId: getLibrary().id };
     handle.closest('[data-link-id], [data-collection-card]')?.classList.add('is-dragging');
     frame = requestAnimationFrame(autoScroll);
@@ -119,7 +132,7 @@ export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, m
     clean();
     if (!payload || !destination) { dismissGhost(preview); return; }
     dropping = true;
-    if (preview) preview.querySelector('small').textContent = 'Guardando movimiento…';
+    if (preview) preview.querySelector('small').textContent = tr("Guardando movimiento…");
     try {
       const saved = await move(payload, destination);
       if (saved) {
@@ -129,7 +142,7 @@ export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, m
         if (node) { node.classList.add('drop-confirmation'); setTimeout(() => node.classList.remove('drop-confirmation'), 250); }
       }
     }
-    catch (error) { notify(error.display ? error.message : 'No se completó el movimiento. No se guardaron cambios.'); }
+    catch (error) { notify(error.display ? error.message : tr("No se completó el movimiento. No se guardaron cambios.")); }
     finally { dropping = false; dismissGhost(preview); }
   }
   app.addEventListener('drop', (event) => { if (!dragged) return; event.preventDefault(); void finish(); });
@@ -153,8 +166,8 @@ export function setupCollectionDrag(app, { getLibrary, getQuery, expand, load, m
       ghost = document.createElement('div'); ghost.className = 'drag-ghost'; ghost.setAttribute('aria-hidden', 'true');
       const title = document.createElement('strong'), hint = document.createElement('small');
       title.textContent = touch.handle.closest('[data-link-id]')?.querySelector('strong, .table-title > span:last-child, .link-card-title')?.textContent
-        || touch.handle.closest('[data-collection-card]')?.querySelector('.collection-label a')?.textContent || 'Mover enlace';
-      hint.textContent = dragged.kind === 'link' ? 'Suelta entre enlaces o en una colección' : 'Suelta en un espacio';
+        || touch.handle.closest('[data-collection-card]')?.querySelector('.collection-label a')?.textContent || tr("Mover enlace");
+      hint.textContent = dragged.kind === 'link' ? tr("Suelta entre enlaces o en una colección") : tr("Suelta entre colecciones o en otro espacio");
       ghost.append(title, hint); document.body.append(ghost); ghostSize = { width: ghost.offsetWidth, height: ghost.offsetHeight };
     }
     if (!touch.moved) return;

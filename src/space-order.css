@@ -1,0 +1,33 @@
+.space-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:4px 16px;min-inline-size:0}
+.space-toolbar h2{font-size:13px;font-weight:600;margin:0;flex:1}
+.space-toolbar-actions{display:flex;align-items:center;justify-content:end;gap:12px;min-inline-size:0;flex-wrap:wrap}
+.space-toolbar-actions .button{min-block-size:36px;font-size:12px;font-weight:500}
+.space-toolbar-actions [data-action=toggle-all]{box-shadow:none}
+@media(min-width:681px){
+  .space-toolbar-actions [data-action=toggle-all]{inline-size:11em;justify-content:flex-start;gap:8px}
+  .space-toolbar-actions [data-action=toggle-all] svg{inline-size:16px;block-size:16px;color:var(--muted)}
+}
+@media(hover:hover){
+  .space-toolbar-actions .button.quiet[data-action=toggle-all]:hover{background:var(--subtle)}
+}
+.space-sort-trigger{min-inline-size:0;max-inline-size:100%;background:var(--subtle);border:1px solid var(--line);border-radius:8px}
+.space-sort-trigger span{min-inline-size:0;white-space:normal;text-align:start;overflow-wrap:anywhere}
+.space-sort-trigger svg{inline-size:15px;block-size:15px;flex:none}
+.space-order-menu{position:fixed;inset:auto;margin:0;inline-size:min(304px,calc(100% - 16px));max-block-size:calc(100dvh - 16px);overflow:auto;padding:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px #00000025;z-index:50}
+.space-order-menu header{display:grid;gap:5px;padding:8px 10px 12px}
+.space-order-menu header strong{font-size:13px;font-weight:600}.space-order-menu header small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.space-order-menu>[role=menuitemradio]{display:flex;align-items:center;gap:10px;inline-size:100%;min-block-size:38px;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--ink);text-align:start;font-size:12px;line-height:1.5}
+.space-order-menu>[role=menuitemradio] span{flex:1;min-inline-size:0;overflow-wrap:anywhere}.space-order-menu svg{inline-size:16px;block-size:16px;flex:none}
+.space-order-menu>[aria-checked=true],.space-order-menu>[role=menuitemradio]:hover:not(:disabled){background:var(--subtle)}
+.space-order-menu>[role=menuitemradio]:disabled{opacity:.45;cursor:not-allowed}.space-order-menu[aria-busy=true] button{pointer-events:none;opacity:.6}
+.space-order-menu>p{font-size:11px;color:var(--muted);line-height:1.5;margin:10px;padding-inline:0;overflow-wrap:anywhere}
+.space-order-error{padding:10px;font-size:12px;color:var(--red)}.space-order-error button{background:var(--subtle);color:var(--ink);border:1px solid var(--line);padding:8px 12px;border-radius:6px;margin-block-start:8px}
+.collection-position-preview{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.collections>.collection-card:is(.drop-before,.drop-after){position:relative;box-shadow:none}
+.collections>.collection-card:is(.drop-before,.drop-after)::after{content:'';position:absolute;pointer-events:none;background:var(--focus);border-radius:0;inset-inline:8px;block-size:3px}
+.collections>.collection-card.drop-before::after{inset-block-start:-10px}.collections>.collection-card.drop-after::after{inset-block-end:-10px}
+.collections>.collection-card[data-drop-axis=inline]:is(.drop-before,.drop-after)::after{inset-block:8px;inline-size:3px;block-size:auto;inset-inline:auto}
+.collections>.collection-card[data-drop-axis=inline].drop-before::after{inset-inline-start:-10px}.collections>.collection-card[data-drop-axis=inline].drop-after::after{inset-inline-end:-10px}
+@media(max-width:680px){.space-toolbar{flex-wrap:wrap}.space-toolbar h2{inline-size:100%;flex-basis:100%}.space-toolbar-actions{inline-size:100%;gap:8px;flex-wrap:nowrap}.space-sort-trigger{flex:1}.space-toolbar-actions .button{min-block-size:44px}.space-toolbar-actions [data-action=toggle-all]{inline-size:44px;min-inline-size:44px;padding:0;font-size:0;gap:0}.space-toolbar-actions [data-action=toggle-all] svg{inline-size:18px;block-size:18px}.space-order-menu>[role=menuitemradio]{min-block-size:44px}}
+@media(pointer:coarse){.space-toolbar-actions .button,.space-order-menu>[role=menuitemradio]{min-block-size:44px}}
+@media(forced-colors:active){.space-order-menu>[aria-checked=true]{outline:1px solid Highlight}.space-order-menu{border-color:CanvasText}}

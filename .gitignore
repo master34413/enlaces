@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-extension/
+dist-extension-firefox/
+web-ext-artifacts/
 release/
 *.log
 *.pen
@@ -16,3 +18,5 @@ docs/*
 .tmp/
 out/layout-shift/
 out/motion/
+campaigns/organum/build-tools/
+campaigns/organum/site/qa/

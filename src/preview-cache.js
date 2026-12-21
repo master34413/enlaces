@@ -25,8 +25,8 @@ export async function previewCatalog() {
     request.onsuccess = () => {
       const cursor = request.result;
       if (!cursor) return resolve(rows);
-      const { url, updatedAt, description } = cursor.value;
-      rows.push({ url, updatedAt, description }); cursor.continue();
+      const { url, updatedAt, description, size, title } = cursor.value;
+      rows.push({ url, updatedAt, description, title, hasImage: size > 0 }); cursor.continue();
     };
     request.onerror = () => reject(request.error);
   });
@@ -35,7 +35,7 @@ export async function savePreview(record) {
   const db = await connect();
   return new Promise((resolve, reject) => {
     const tx = db.transaction('images', 'readwrite'), store = tx.objectStore('images');
-    store.put({ ...record, updatedAt: Date.now(), size: record.blob.size });
+    store.put({ ...record, updatedAt: Date.now(), size: record.blob?.size || 0 });
     const rows = [], request = store.index('updatedAt').openCursor();
     request.onsuccess = () => {
       const cursor = request.result;

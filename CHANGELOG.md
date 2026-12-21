@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.16.5 — Firefox Add-ons
+
+This summary covers changes since the previous public GitHub release, v1.1.0.
+
+- Save the current page or selected tabs, with an overview of duplicates and a destination you can check before saving.
+- Switch between Cards, Rows and Header in a space, and between List and Gallery in a collection. Links can have their own background color.
+- Paste a URL directly into a collection, or confirm before opening all its links in new tabs.
+- Find links, tags, collections, spaces and organizations with the global search. Pin links and collections in the sidebar.
+- Use optional page metadata and image previews, updated favicon handling, and solid gallery placeholders when a cover is unavailable.
+- Get started with the English or Spanish welcome guide. The theme picker includes Slate.
+- Import and export selected parts of your library as JSON.
+
+[Firefox version history](https://addons.mozilla.org/en-US/firefox/addon/7787aee87d084975832d/versions/) · [Earlier GitHub releases](https://github.com/master34413/enlaces/releases)
+
 ## 1.1.0
 
 - Ficha lateral para enlaces: dominio y acciones arriba, contenido y miniatura a los lados, sin hueco de imagen cuando no existe. Se conserva la opción de lista.

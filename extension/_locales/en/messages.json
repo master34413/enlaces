@@ -1,0 +1,6 @@
+{
+  "appName": {"message":"Organum — New Tab & Tab Manager"},
+  "appDescription": {"message":"Save open tabs as links, organize them into collections and find them in every new tab."},
+  "saveTitle": {"message":"Save to Organum"},
+  "saveCommand": {"message":"Save the current page to Organum"}
+}

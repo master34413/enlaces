@@ -14,6 +14,7 @@ function getIndex(organization) {
   }
   return index;
 }
+export const searchEntries = (organization) => getIndex(organization).entries ||= allLinks(organization);
 function searchableText(index, { link, space, collection }) {
   let haystack = index.texts.get(link);
   if (haystack === undefined) {

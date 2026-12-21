@@ -1,5 +1,7 @@
+import { tr } from './i18n.js';
+import { extension } from './extension/platform.js';
 export function setupPwa() {
-  if (location.protocol === 'chrome-extension:') {
+  if (extension) {
     document.querySelector('.pwa-panel').hidden = true;
     document.documentElement.style.setProperty('--pwa-clearance', '28px');
     return;
@@ -23,8 +25,8 @@ export function setupPwa() {
   const refresh = () => {
     update.hidden = !registration?.waiting;
     setStatus(offlineReady
-      ? 'Disponible sin conexión · Guardado en este dispositivo'
-      : 'Preparando uso sin conexión…');
+      ? tr("Disponible sin conexión · Guardado en este dispositivo")
+      : tr("Preparando uso sin conexión…"));
   };
 
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -41,17 +43,17 @@ export function setupPwa() {
       await current.prompt();
       await current.userChoice;
     } catch {
-      setStatus('Puedes instalar Enlaces desde el menú de tu navegador.');
+      setStatus(tr("Puedes instalar Organum desde el menú de tu navegador."));
     }
   });
   window.addEventListener('appinstalled', () => { install.hidden = true; prompt = undefined; });
 
   if (import.meta.env.DEV) {
-    setStatus('Modo desarrollo · Usa la versión compilada para instalar');
+    setStatus(tr("Modo desarrollo · Usa la versión compilada para instalar"));
     return;
   }
   if (!('serviceWorker' in navigator)) {
-    setStatus('Este navegador no permite preparar el uso sin conexión.', 9000);
+    setStatus(tr("Este navegador no permite preparar el uso sin conexión."), 9000);
     return;
   }
 
@@ -65,7 +67,7 @@ export function setupPwa() {
   });
   update.addEventListener('click', () => {
     if (document.querySelector('#dialog')?.open) {
-      setStatus('Termina o cierra el formulario antes de actualizar.', 9000);
+      setStatus(tr("Termina o cierra el formulario antes de actualizar."), 9000);
       return;
     }
     if (!registration?.waiting) return;
@@ -90,7 +92,7 @@ export function setupPwa() {
     // Request durable storage without treating a browser refusal as an app failure.
     return navigator.storage?.persist?.().catch(() => false);
   }).catch(() => {
-    setStatus('No se pudo preparar el uso sin conexión. Abre con el servidor encendido y recarga.', 9000);
+    setStatus(tr("No se pudo preparar el uso sin conexión. Abre con el servidor encendido y recarga."), 9000);
   });
 
   window.addEventListener('online', () => { void registration?.update().catch(() => {}); });

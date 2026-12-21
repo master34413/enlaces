@@ -1,0 +1,23 @@
+name: Bug report
+description: Report an Organum issue in English or Spanish.
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS and Organum version
+      placeholder: Firefox on Windows, Organum 1.16.5
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional titles and URLs. Please do not attach your library export or share private links.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true

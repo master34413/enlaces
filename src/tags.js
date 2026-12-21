@@ -1,5 +1,7 @@
+import { tr } from './i18n.js';
 import { allLinks, newId, text } from './library.js';
 import { invalidateSearch } from './search-index.js';
+import { tagColor } from './tag-colors.js';
 
 export const tagName = (value) => text(value).normalize('NFC').replace(/\s+/gu, ' ');
 export const tagKey = (value) => tagName(value).toLocaleLowerCase('es');
@@ -12,8 +14,8 @@ function fail(message) { throw Object.assign(new Error(message), { display: true
 
 export function checkedTagName(value) {
   const name = tagName(value);
-  if (!name) fail('Escribe un nombre para la etiqueta.');
-  if (Array.from(name).length > 64) fail('Usa un nombre de etiqueta de hasta 64 caracteres.');
+  if (!name) fail(tr("Escribe un nombre para la etiqueta."));
+  if (Array.from(name).length > 64) fail(tr("Usa un nombre de etiqueta de hasta 64 caracteres."));
   return name;
 }
 
@@ -25,6 +27,7 @@ export function ensureTag(organization, value, preferredId) {
     const safeId = typeof preferredId === 'string' && /^[\w-]{1,120}$/.test(preferredId) &&
       !organization.tags.some((entry) => entry.id === preferredId);
     tag = { id: safeId ? preferredId : newId(), name };
+    tag.color = tagColor(tag);
     organization.tags.push(tag);
     invalidateTags(organization);
   }
@@ -33,7 +36,7 @@ export function ensureTag(organization, value, preferredId) {
 
 export function createTag(organization, value) {
   const name = checkedTagName(value);
-  if (organization.tags?.some((entry) => tagKey(entry.name) === tagKey(name))) fail('Ya existe una etiqueta con ese nombre.');
+  if (organization.tags?.some((entry) => tagKey(entry.name) === tagKey(name))) fail(tr("Ya existe una etiqueta con ese nombre."));
   return ensureTag(organization, name);
 }
 
@@ -41,7 +44,7 @@ export function assignTagNames(organization, link, names, { merge = false } = {}
   const ids = names.map((value) => {
     if (value && typeof value === 'object') {
       const tag = findTag(organization, value.id);
-      if (!tag) fail(`La etiqueta «${value.name}» ya no existe. Quítala del formulario o elige otra.`);
+      if (!tag) fail(tr("La etiqueta «{0}» ya no existe. Quítala del formulario o elige otra.", value.name));
       return tag.id;
     }
     return ensureTag(organization, value).id;
@@ -52,16 +55,17 @@ export function assignTagNames(organization, link, names, { merge = false } = {}
 
 export function renameTag(organization, id, value) {
   const tag = findTag(organization, id);
-  if (!tag) fail('La etiqueta ya no existe.');
+  if (!tag) fail(tr("La etiqueta ya no existe."));
   const name = checkedTagName(value);
-  if (organization.tags.some((other) => other.id !== id && tagKey(other.name) === tagKey(name))) fail('Ya existe una etiqueta con ese nombre.');
+  if (organization.tags.some((other) => other.id !== id && tagKey(other.name) === tagKey(name))) fail(tr("Ya existe una etiqueta con ese nombre."));
+  tag.color = tagColor(tag);
   tag.name = name;
   invalidateTags(organization);
 }
 
 export function removeTag(organization, id) {
   const tag = findTag(organization, id);
-  if (!tag) fail('La etiqueta ya no existe.');
+  if (!tag) fail(tr("La etiqueta ya no existe."));
   const links = [];
   for (const { link } of allLinks(organization)) {
     if (link.tagIds?.includes(id)) {
@@ -76,7 +80,7 @@ export function removeTag(organization, id) {
 
 export function restoreTag(organization, change) {
   if (findTag(organization, change.tag.id) || organization.tags.some((tag) => tagKey(tag.name) === tagKey(change.tag.name))) {
-    fail('Ya hay una etiqueta con ese nombre o identificador. Renómbrala antes de deshacer.');
+    fail(tr("Ya hay una etiqueta con ese nombre o identificador. Renómbrala antes de deshacer."));
   }
   organization.tags.push(change.tag);
   const links = new Set(change.links);
