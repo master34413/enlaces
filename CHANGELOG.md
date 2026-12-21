@@ -12,7 +12,7 @@ This summary covers changes since the previous public GitHub release, v1.1.0.
 - Get started with the English or Spanish welcome guide. The theme picker includes Slate.
 - Import and export selected parts of your library as JSON.
 
-[Firefox version history](https://addons.mozilla.org/en-US/firefox/addon/7787aee87d084975832d/versions/) · [Earlier GitHub releases](https://github.com/master34413/enlaces/releases)
+[Firefox version history](https://addons.mozilla.org/en-US/firefox/addon/7787aee87d084975832d/versions/) · [Earlier GitHub releases](https://github.com/master34413/organum/releases)
 
 ## 1.1.0
 

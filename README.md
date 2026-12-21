@@ -44,4 +44,4 @@ For browser checks, run `npx playwright-core install chromium` before the comman
 
 ### Project
 
-[Changelog](CHANGELOG.md) · [Report a bug or propose an improvement](https://github.com/master34413/enlaces/issues) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Changelog](CHANGELOG.md) · [Report a bug or propose an improvement](https://github.com/master34413/organum/issues) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

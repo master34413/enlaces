@@ -8,6 +8,7 @@ mkdirSync('.tmp/quick-save',{recursive:true});
 const extension=resolve('dist-extension');
 const context=await chromium.launchPersistentContext(mkdtempSync(resolve('.tmp/quick-save/profile-')),{
   ...(process.env.EXTENSION_CHROMIUM?{executablePath:process.env.EXTENSION_CHROMIUM}:{channel:'chromium'}),
+  locale:'es-ES',
   headless:true,args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`],
 });
 const report={layout:[]};
