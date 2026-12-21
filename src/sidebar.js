@@ -1,9 +1,14 @@
-import { icon } from './icons.js';
-import { swapIcon } from './motion.js';
-
-export function setupSidebar(app, preference) {
+import { tr } from './i18n.js';
+export function setupSidebar(app) {
   const mobile = matchMedia('(max-width: 680px)');
-  let compact = preference('sidebar-collapsed') === 'true';
+  const scrollPositions = new Map();
+  let focus;
+  function capture() {
+    const org = app.querySelector('.brand')?.getAttribute('aria-label') || '';
+    scrollPositions.set(org, app.querySelector('.navigation')?.scrollTop || 0);
+    const current = document.activeElement;
+    focus = current?.closest('.rail, .org-rail') ? { action: current.dataset.action, href: current.getAttribute('href'), id: current.dataset.id } : null;
+  }
 
   function mobileNavigation(open, restoreFocus = false) {
     open = open && mobile.matches;
@@ -24,34 +29,25 @@ export function setupSidebar(app, preference) {
     }
     const trigger = app.querySelector('.topbar [data-action="toggle-nav"]');
     trigger?.setAttribute('aria-expanded', String(open));
-    trigger?.setAttribute('aria-label', open ? 'Ocultar navegación' : 'Mostrar navegación');
+    trigger?.setAttribute('aria-label', open ? tr("Ocultar navegación") : tr("Mostrar navegación"));
     if (restoreFocus) trigger?.focus();
   }
 
   function sync() {
-    app.classList.toggle('sidebar-collapsed', compact);
-    const toggle = app.querySelector('[data-action="toggle-sidebar"]');
-    const label = compact ? 'Expandir panel lateral' : 'Contraer panel lateral';
-    if (toggle) {
-      toggle.setAttribute('aria-expanded', String(!compact));
-      toggle.setAttribute('aria-label', label);
-      toggle.title = label;
-      swapIcon(toggle, icon(compact ? 'panelOpen' : 'panelClose'), String(compact));
-    }
     mobileNavigation(app.classList.contains('nav-open'));
+    const org = app.querySelector('.brand')?.getAttribute('aria-label') || '';
+    const navigation = app.querySelector('.navigation');
+    if (navigation) navigation.scrollTop = scrollPositions.get(org) || 0;
+    if (focus) {
+      const replacement = [...app.querySelectorAll('.rail a, .rail button, .org-rail button')].find(el => focus.href ? el.getAttribute('href') === focus.href : focus.action && el.dataset.action === focus.action && el.dataset.id === focus.id);
+      replacement?.focus({ preventScroll: true }); focus = null;
+    }
   }
 
   app.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
     const action = target?.dataset.action;
-    if (action === 'toggle-sidebar') {
-      event.preventDefault();
-      event.stopPropagation();
-      compact = !compact;
-      preference('sidebar-collapsed', String(compact));
-      sync();
-      target.focus();
-    } else if (action === 'toggle-nav') {
+    if (action === 'toggle-nav') {
       event.preventDefault();
       event.stopPropagation();
       const open = !app.classList.contains('nav-open');
@@ -62,6 +58,8 @@ export function setupSidebar(app, preference) {
       event.stopPropagation();
       mobileNavigation(false);
       app.querySelector('#search')?.focus();
+    } else if (['pin-picker', 'pin-manage', 'pin-shortcuts', 'sidebar-spaces', 'sidebar-tools', 'cycle-theme'].includes(action)) {
+      // Keep the mobile navigation behind its native modal child.
     } else if (app.classList.contains('nav-open') && event.target.closest('.rail') &&
       (target || event.target.closest('a'))) {
       mobileNavigation(false);
@@ -92,5 +90,5 @@ export function setupSidebar(app, preference) {
   });
 
   mobile.addEventListener('change', () => { mobileNavigation(false); sync(); });
-  return { sync };
+  return { sync, capture };
 }

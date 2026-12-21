@@ -11,7 +11,7 @@
 }
 /* Keep the approved family tokens loaded after these neutral defaults. */
 [data-color]:not([data-color="neutral"]) { --muted: oklch(0.379 0 0); }
-:root[data-theme="dark"] [data-color]:not([data-color="neutral"]) { --muted: oklch(0.845 0 0); }
+:root[data-appearance="dark"] [data-color]:not([data-color="neutral"]) { --muted: oklch(0.845 0 0); }
 .collection-head { background: var(--card-header); }
 .collection-card .folder-symbol { color: var(--card-accent); }
 .collection-card .collection-foot, .collection-card .quick-capture, .collection-table .table-titlebar { background: var(--card-footer); border-color: var(--card-border); }

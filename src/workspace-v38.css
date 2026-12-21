@@ -1,0 +1,163 @@
+/* V38 · Colors are shared with the folder picker. */
+.org-rail .org-shortcuts .org-shortcut {
+  --tile: color-mix(in srgb, var(--folder) 17%, var(--surface));
+  background: var(--tile);
+  color: color-mix(in srgb, var(--folder) 75%, var(--ink));
+  border: 1px solid transparent;
+  box-shadow: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.org-rail .org-shortcuts .org-shortcut[aria-current] {
+  background: var(--folder-light);
+  color: white;
+}
+.org-shortcut[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -11px;
+  inset-block: 7px;
+  inline-size: 4px;
+  border-radius: 4px;
+  background: var(--folder);
+}
+.org-rail .org-shortcuts {padding-inline: 0; overflow-x:hidden; overscroll-behavior:contain}
+.org-rail .org-shortcut:focus-visible {outline: 2px solid var(--focus);outline-offset:2px}
+.rail .brand img.brand-mark {border-radius:8px;background:transparent}
+.heading .heading-symbol[data-folder-color] {color:var(--folder);background:none;inline-size:32px}
+.heading .heading-symbol[data-folder-color] svg {inline-size:32px;block-size:32px;fill:color-mix(in srgb,currentColor 24%,transparent)}
+@media (min-width: 1200px) {
+  .shell {grid-template-columns:60px 288px minmax(0,1fr)}
+  .shell .org-rail {padding-block:18px;gap:10px;border:0}
+  .org-rail .org-rail-label {margin-block-end:14px}
+  .org-rail .org-shortcuts {gap:14px; padding-block:4px}
+  .org-rail .org-shortcuts .org-shortcut,.org-rail > .icon-button {
+    inline-size:40px;block-size:40px;min-block-size:40px;min-inline-size:40px;border-radius:12px
+  }
+  .shell .rail {
+    padding-inline:16px 15px;
+    background:var(--rail);
+    .rail-header {block-size:58px;min-block-size:58px;border:0;gap:14px;padding-inline-start:4px}
+    .brand {gap:10px}
+    .brand strong {font-size:15px}
+    img.brand-mark {inline-size:28px;block-size:28px;min-inline-size:28px}
+    .navigation {padding-block:0 8px;gap:0}
+    .sidebar-search {min-block-size:39px;margin-block-end:9px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+    .sidebar-search svg {inline-size:17px;block-size:17px}
+    .sidebar-search kbd,.nav-section-label,.pin-count {font-size:12px;letter-spacing:0}
+    .nav-head {margin:0 0 4px;padding-inline-end:6px}
+    .pinned-section {margin:0}
+    .pinned-grid {gap:6px 8px}
+    .pinned-shortcut {border-radius:10px;min-block-size:38px;background:color-mix(in srgb,var(--surface) 92%,var(--ink) 8%)}
+    .navigation > .nav-section-label {margin:14px 0 6px;padding-block:0;line-height:18px}
+    .nav-link {min-block-size:39px;font-size:15px;gap:10px;padding-block:0;border-radius:9px}
+    .nav-link:not([aria-current]) {font-weight:500}
+    .nav-link>svg {inline-size:18px;block-size:18px}
+    .nav-count {font-size:13px}
+    .spaces-head {margin:5px 0 0;padding-block-start:6px;border-block-start:1px solid var(--sidebar-line);min-block-size:35px}
+    .space-links {gap:0}
+    .space-entry a[aria-current] {color:var(--folder)}
+    .space-entry .nav-link>svg {inline-size:20px;block-size:20px}
+    .rail-footer {min-block-size:75px;padding-inline:10px 4px}
+    .local {gap:10px}
+    .local svg {inline-size:20px;block-size:20px}
+    .local-copy strong {font-size:15px;font-weight:600}
+    .local-copy small {font-size:13px}
+  }
+  [data-theme=light] .shell .rail {background:#f8f9fc}
+  [data-theme=light] .shell .org-rail {background:#eef1f7}
+  [data-theme=light] .shell .pinned-shortcut {background:white}
+  [data-theme=slate] .shell .rail {background:#1b1d23}
+  [data-theme=slate] .shell .org-rail {background:#15171d}
+  [data-theme=slate] .shell .rail :is(.sidebar-search,.pinned-shortcut) {background:#2a2d36}
+}
+@media (hover:hover) {
+  .org-rail .org-shortcuts .org-shortcut:not([aria-current]):hover {background:color-mix(in srgb,var(--folder) 28%,var(--surface))}
+  .shell .rail .pinned-grid .pinned-shortcut:hover {box-shadow:inset 0 0 0 1px var(--control)}
+}
+
+/* Restrict the soft relief to workspace actions. */
+.shell {
+  --soft-face:var(--surface);
+  --soft-ink:var(--ink);
+  --soft-shadow:0 1px 2px #18233226,0 2px 4px #1621380d,inset 0 1px 1px #ffffffbc,inset 0 -1px 2px #29384f0e;
+  --deep-shadow:0 1px 2px #0005,0 2px 4px #0002,inset 0 1px 1px #fff2,inset 0 -1px 2px #0002;
+}
+[data-appearance=dark] .shell {--soft-face:color-mix(in srgb,var(--surface) 86%,var(--ink))}
+.shell :is(.heading-actions .button[data-action=create-collection],.heading-actions .button[data-action=add-link],.button.quiet[data-action=quick-open]) {
+  --face:var(--soft-face);
+  --highlight:#ffffff12;
+  --shadow:var(--soft-shadow);
+  color:var(--soft-ink);
+  background:linear-gradient(var(--highlight),#00000008 55%,transparent),var(--face);
+  border:1px solid transparent;
+  border-radius:999px;
+  box-shadow:var(--shadow);
+  min-block-size:40px;
+  padding:6px 18px 6px 14px;
+  gap:7px;
+  font-size:15px;
+  font-weight:500;
+  & svg {inline-size:18px;block-size:18px}
+  &[data-action=create-collection] {--face:var(--primary);color:var(--on-primary);font-weight:600;--shadow:var(--deep-shadow)}
+  &[data-action=quick-open] {min-block-size:32px;font-size:13px;padding:4px 15px 4px 13px;gap:6px}
+  &[data-action=quick-open] svg {inline-size:16px;block-size:16px}
+  @media (hover:hover) {&:enabled:hover {--highlight:#ffffff24; border-color:color-mix(in srgb,currentColor 15%,transparent)}}
+  &:enabled:active {box-shadow:inset 0 1px 3px #0002;--highlight:#0000000e}
+  @media (prefers-reduced-motion:no-preference) {
+    transition:scale 150ms ease-out;
+    &:enabled:active {scale:.96}
+  }
+}
+[data-appearance=dark] .shell .button.quiet:is([data-action=add-link],[data-action=quick-open]) {--shadow:var(--deep-shadow)}
+@media (pointer:coarse) {
+  .shell .button.quiet[data-action=quick-open],.shell .heading-actions .button {min-block-size:44px}
+}
+@media (forced-colors:active) {
+  .org-shortcut[aria-current]::before {background:Highlight;forced-color-adjust:none}
+  .org-rail .org-shortcuts .org-shortcut[aria-current] {border-color:Highlight}
+}
+
+@media(min-width:1200px) {
+  .shell {--content:clamp(24px,2.5vw,40px)}
+  .heading:has(.heading-symbol[data-folder-color]) h1 {font-size:clamp(24px,2.25vw,34px);letter-spacing:-.025em;line-height:1.14}
+  .heading:has(.heading-symbol[data-folder-color]) p {font-size:14px}
+  .shell .space-toolbar h2 {font-size:18px}
+  .shell .space-toolbar-actions :is(.button,.view-choice button) {font-size:14px}
+  .shell .space-toolbar-actions .space-sort-trigger {background:transparent;border-color:transparent}
+  .shell .space-toolbar-actions [data-action=toggle-all] {inline-size:140px}
+  @media(hover:hover){.shell .space-toolbar-actions .button:enabled:hover {background:var(--subtle)}}
+  .shell .collections:not(.space-rows) .collection-label>a {font-size:16px}
+  .shell .collections:not(.space-rows) .collection-label>span {font-size:13px}
+  .shell .collection-card .card-link-copy .preview-link-text strong {font-size:15px}
+  .shell .card-link-copy .preview-link-text .domain {font-size:13px}
+  .shell .collections:not(.space-rows) .collection-head {min-block-size:56px}
+  .shell .collection-card .collection-foot>a {font-size:13px}
+}
+:root[data-theme=light] .collections:not(.space-rows) .collection-card[data-color=neutral] {
+  background:color-mix(in srgb,var(--surface) 95%,#65789e);
+  border-color:transparent;
+}
+[data-theme=light] .shell .button[data-action=create-collection] {--face:#1c1f28}
+[data-theme=slate] .shell .button.quiet:is([data-action=quick-open],[data-action=add-link]) {--face:#343842}
+
+@media(min-width:1200px) and (min-height:850px) {
+  .workspace:has(.heading-symbol[data-folder-color]) {
+    .topbar {min-block-size:68px}
+    main {padding-block-start:32px;scroll-margin-block-start:68px}
+    .heading {margin-block-end:44px}
+    .space-toolbar {margin-block-end:24px}
+  }
+}
+.shell .pinned-shortcut[data-color] svg {
+  color:var(--card-head-secondary);
+  fill:var(--card-header);
+}
+@media (max-width:680px) {
+  .shell .heading-actions .button:is([data-action=create-collection],[data-action=add-link]) {font-size:13px;padding-inline:10px}
+}
+
+[data-theme=dark] .shell .org-rail { background:#0d0d0d; }
+[data-theme=dark] .shell .rail { background:var(--rail); }
+[data-theme=dark] .shell .rail :is(.sidebar-search,.pinned-shortcut) { background:var(--subtle); }

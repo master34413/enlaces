@@ -1,26 +1,40 @@
 {
-  "name": "enlaces-local",
+  "name": "organum",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.16.5",
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "build:icons": "node scripts/build-brand-icons.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
-    "build": "vite build",
-    "build:extension": "vite build --mode extension",
+    "build": "node scripts/build-theme-css.mjs && vite build",
+    "build:extension": "node scripts/build-theme-css.mjs && vite build --mode extension",
+    "build:firefox": "node scripts/build-theme-css.mjs && vite build --mode firefox",
+    "lint:firefox": "web-ext lint --source-dir dist-extension-firefox -o json > web-ext-firefox.log && node scripts/check-firefox-lint.mjs",
+    "package:firefox": "npm run build:firefox && npm run lint:firefox && node scripts/package-extension.mjs firefox",
     "package:extension": "npm run build:extension && node scripts/package-extension.mjs",
     "test:extension": "node scripts/check-extension.mjs",
+    "test:quick-save": "node scripts/check-quick-save.mjs",
+    "test:action-popup": "node scripts/check-action-popup.mjs",
+    "test:organizer": "node scripts/check-organizer.mjs",
     "test:previews": "node scripts/check-extension-previews.mjs",
     "start": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "node --test",
     "audit:layout": "node scripts/layout-shifts.cjs run scripts/layout-shifts.config.cjs",
-    "audit:layout:check": "node scripts/check-layout-shifts.mjs"
+    "audit:layout:check": "node scripts/check-layout-shifts.mjs",
+    "test:design": "node scripts/check-approved-design.mjs",
+    "test:boundaries": "npm run build:extension && node scripts/check-collection-boundaries.mjs --compiled",
+    "test:space-order": "node scripts/check-space-order.mjs",
+    "test:batch-capture": "node scripts/check-batch-capture.mjs",
+    "test:dashboard": "node scripts/check-dashboard.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",
-    "vite": "^8.1.0"
+    "vite": "^8.1.0",
+    "web-ext": "10.10.0"
   },
   "dependencies": {
+    "@streamparser/json": "^0.0.26",
     "lucide-static": "^1.87.0"
   }
 }

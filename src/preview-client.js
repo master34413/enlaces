@@ -1,38 +1,67 @@
+import { tr } from './i18n.js';
+import { publicPreviewUrl } from './preview-metadata.js';
+import { extension } from './extension/platform.js';
 import { previewCatalog, readPreview } from './preview-cache.js';
 const catalog = new Map(), images = new Map();
-export const previewAvailable = () => location.protocol === 'chrome-extension:' && Boolean(globalThis.chrome?.runtime?.id);
+export const previewAvailable = () => Boolean(extension);
 export const previewInfo = url => catalog.get(url);
 export async function refreshPreviewCatalog() {
   const rows = await previewCatalog().catch(() => []);
   catalog.clear(); for (const row of rows) catalog.set(row.url, row);
 }
-export async function hydratePreviews(root = document) {
-  for (const [image, source] of images) if (!image.isConnected) { URL.revokeObjectURL(source); images.delete(image); }
-  await Promise.all([...root.querySelectorAll('img[data-preview-url]')].map(async image => {
-    if (image.dataset.hydrating) return;
-    image.dataset.hydrating = 'true';
-    const record = await readPreview(image.dataset.previewUrl).catch(() => null);
-    if (!image.isConnected || !record?.blob) { delete image.dataset.hydrating; return; }
-    const source = URL.createObjectURL(record.blob);
-    const previous = images.get(image); if (previous) URL.revokeObjectURL(previous);
-    images.set(image, source); image.src = source;
-  }));
+let observer;
+async function loadCover(image) {
+  if (images.has(image) || image.dataset.hydrating) return;
+  image.dataset.hydrating = 'true';
+  const record = await readPreview(image.dataset.previewUrl).catch(() => null);
+  delete image.dataset.hydrating;
+  if (!image.isConnected || !record?.blob) return;
+  const source = URL.createObjectURL(record.blob);
+  images.set(image, source);
+  image.onload = () => image.classList.toggle('square-cover', image.naturalWidth / image.naturalHeight < 1.3);
+  image.onerror = () => image.removeAttribute('src');
+  image.src = source;
 }
-export async function requestPreview(url, { ask = false } = {}) {
-  if (!previewAvailable()) return {ok:false,error:'Las vistas previas automáticas están disponibles en la extensión.'};
-  const origins = ['http://*/*','https://*/*'];
-  try {
-    // Request first, before any asynchronous work, to retain the user gesture.
-    if (ask) {
-      if (!await chrome.permissions.request({origins})) return {ok:false,error:'No se concedió el permiso. Puedes guardar el enlace sin imagen.'};
-      await chrome.storage.local.set({previewEnabled:true});
-    } else {
-      const {previewEnabled} = await chrome.storage.local.get('previewEnabled');
-      if (!previewEnabled || !await chrome.permissions.contains({origins})) return {ok:false,skipped:true};
+
+export function hydratePreviews(root = document) {
+  observer ||= new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      observer.unobserve(entry.target);
+      void loadCover(entry.target);
     }
-    return await chrome.runtime.sendMessage({type:'preview:fetch',url}) || {ok:false,error:'La extensión no pudo completar la vista previa.'};
+  }, {rootMargin:'200px'});
+  observer.disconnect();
+  for (const [image, source] of images) if (!image.isConnected) {
+    URL.revokeObjectURL(source);
+    images.delete(image);
+    image.removeAttribute('src');
   }
-  catch { return {ok:false,error:'No se pudo obtener la imagen. Puedes volver a intentarlo.'}; }
+  for (const image of root.querySelectorAll('img[data-preview-url]')) if (!images.has(image)) observer.observe(image);
+}
+export function previewOrigin(url) {
+  const safe = publicPreviewUrl(url);
+  return safe && 'https://' + new URL(safe).hostname + '/*';
+}
+
+export async function allowPreviews(origins, automatic, extra = []) {
+  if (!origins.length || !await extension.permissions.request({origins:[...new Set([...origins,...extra])]})) return false;
+  await extension.storage.local.set(Object.fromEntries(origins.map(origin => ['preview:' + origin, automatic])));
+  return true;
+}
+
+export async function requestPreview(url, {manual = false} = {}) {
+  if (!previewAvailable()) return {ok:false,skipped:true};
+  const origin = previewOrigin(url);
+  if (!origin) return {ok:false,skipped:true};
+  try {
+    if (!manual) {
+      const key = 'preview:' + origin;
+      if (!(await extension.storage.local.get(key))[key]) return {ok:false,skipped:true};
+    }
+    if (!await extension.permissions.contains({origins:[origin]})) return {ok:false,skipped:true};
+    return await extension.runtime.sendMessage({type:'preview:fetch',url}) || {ok:false,error:tr("La extensión no pudo completar la vista previa.")};
+  }
+  catch { return {ok:false,error:tr("No se pudo obtener la imagen. Puedes volver a intentarlo.")}; }
 }
 export function watchPreviews(onChange) {
   const channel = new BroadcastChannel('enlaces-previews');

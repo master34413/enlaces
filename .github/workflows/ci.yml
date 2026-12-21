@@ -1,12 +1,15 @@
 name: Checks
 on:
   push:
+    branches: ['**']
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,10 +20,19 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run package:extension
-      - run: npx playwright-core install --with-deps chromium
-      - run: npm run test:extension
-      - run: npm run test:previews
+      - run: npm run package:firefox
+      - run: npx --no-install playwright-core install --with-deps chromium
+      - run: npm run test:action-popup
+      - run: npm run test:quick-save
       - uses: actions/upload-artifact@v4
         with:
-          name: enlaces-extension
-          path: release/*.zip
+          name: organum-chromium
+          path: release/organum-extension-*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: organum-firefox-review
+          path: |
+            release/organum-firefox-*-unsigned.zip
+            web-ext-firefox.log
+          if-no-files-found: error

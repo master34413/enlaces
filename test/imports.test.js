@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { allLinks, emptyLibrary, inboxId, makeBackup, PERSONAL, webUrl } from '../src/library.js';
-import { maxImportBytes, parseImport, planImport } from '../src/imports.js';
+import { parseImport, planImport } from '../src/imports.js';
 
 const parse = (value) => parseImport(JSON.stringify(value));
 const currentToby = {
@@ -106,7 +106,7 @@ test('round-trips IDs, locations and metadata with the Enlaces backup', () => {
 test('rejects malformed JSON, unrecognized structures and unsafe web addresses', () => {
   assert.throws(() => parseImport('{'), /No se puede leer/);
   assert.throws(() => parse({ records: [] }), /no reconocido/i);
-  assert.throws(() => parse({ format: 'enlaces', version: 5, spaces: [] }), /versión/);
+  assert.throws(() => parse({ format: 'enlaces', version: 99, spaces: [] }), /versión/);
   for (const url of ['javascript:alert(1)', 'file:///c:/private', 'https:/bad', 'https://user:pass@example.com', '']) {
     assert.equal(webUrl(url), '');
   }
@@ -165,8 +165,10 @@ test('restores the reserved inbox by ID while preserving a separate same-name co
   assert.equal(result.next.spaces[0].collections[1].links.length, 1);
 });
 
-test('rejects oversized and non-text input before parsing', () => {
-  assert.throws(() => parseImport(' '.repeat(maxImportBytes + 1)), /20 MB/);
+test('allows valid documents over 20 MiB and rejects malformed or non-text input', () => {
+  const padding = ' '.repeat(20 * 1024 * 1024 + 1);
+  assert.equal(parseImport(padding + '{"spaces":[]}').spaces.length, 0);
+  assert.throws(() => parseImport(padding), /JSON/);
   assert.throws(() => parseImport(null), /JSON de texto/);
 });
 

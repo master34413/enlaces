@@ -1,7 +1,6 @@
+import dashboard from 'lucide-static/icons/chart-no-axes-column.svg?raw';
 import arrow from 'lucide-static/icons/arrow-up-right.svg?raw';
 import chevron from 'lucide-static/icons/chevron-right.svg?raw';
-import collapse from 'lucide-static/icons/chevrons-up.svg?raw';
-import expand from 'lucide-static/icons/chevrons-down.svg?raw';
 import switcher from 'lucide-static/icons/chevrons-up-down.svg?raw';
 import layers from 'lucide-static/icons/layers.svg?raw';
 import check from 'lucide-static/icons/check.svg?raw';
@@ -14,6 +13,9 @@ import file from 'lucide-static/icons/file-text.svg?raw';
 import folder from 'lucide-static/icons/folder.svg?raw';
 import folderOpen from 'lucide-static/icons/folder-open.svg?raw';
 import folderPlus from 'lucide-static/icons/folder-plus.svg?raw';
+import collection from 'lucide-static/icons/folder.svg?raw';
+import list from 'lucide-static/icons/list.svg?raw';
+import collectionPlus from 'lucide-static/icons/copy-plus.svg?raw';
 import grid from 'lucide-static/icons/layout-grid.svg?raw';
 import inbox from 'lucide-static/icons/inbox.svg?raw';
 import link from 'lucide-static/icons/link-2.svg?raw';
@@ -25,9 +27,7 @@ import plus from 'lucide-static/icons/plus.svg?raw';
 import search from 'lucide-static/icons/search.svg?raw';
 import trash from 'lucide-static/icons/trash-2.svg?raw';
 import upload from 'lucide-static/icons/upload.svg?raw';
-import panelClose from 'lucide-static/icons/panel-left-close.svg?raw';
-import panelOpen from 'lucide-static/icons/panel-left-open.svg?raw';
-import tags from 'lucide-static/icons/tags.svg?raw';
+import tags from 'lucide-static/icons/tag.svg?raw';
 import sun from 'lucide-static/icons/sun.svg?raw';
 import moon from 'lucide-static/icons/moon.svg?raw';
 import monitor from 'lucide-static/icons/monitor.svg?raw';
@@ -38,11 +38,17 @@ import globe from 'lucide-static/icons/globe.svg?raw';
 import play from 'lucide-static/icons/play.svg?raw';
 import copy from 'lucide-static/icons/copy.svg?raw';
 import image from 'lucide-static/icons/image.svg?raw';
+import pin from 'lucide-static/icons/pin.svg?raw';
+import pinOff from 'lucide-static/icons/pin-off.svg?raw';
+import settings from 'lucide-static/icons/sliders-horizontal.svg?raw';
 
-const icons = {
-  grip, sort, palette, globe, play, copy, image,
-  arrow, chevron, collapse, expand, switcher, layers, check, down, up, close, disk, download, file, folder,
-  folderOpen, folderPlus, grid, inbox, link, menu, more, move, pencil, plus, search, trash, upload, panelClose, panelOpen, tags, sun, moon, monitor,
+import bookmark from 'lucide-static/icons/bookmark.svg?raw';
+import shieldCheck from 'lucide-static/icons/shield-check.svg?raw';
+import square from 'lucide-static/icons/square.svg?raw';
+const icons = { dashboard, bookmark, shieldCheck, square,
+  grip, sort, palette, globe, play, copy, image, pin, pinOff, settings, collection, collectionPlus, list,
+  arrow, chevron, collapse: up, expand: down, switcher, layers, check, down, up, close, disk, download, file, folder,
+  folderOpen, folderPlus, grid, inbox, link, menu, more, move, pencil, plus, search, trash, upload, tags, sun, moon, monitor,
 };
 
 export function icon(name) {

@@ -16,6 +16,11 @@ try {
   if (!worker) worker = await context.waitForEvent('serviceworker');
   const id = new URL(worker.url()).host;
   const root = `chrome-extension://${id}`;
+  const manifest=await worker.evaluate(()=>chrome.runtime.getManifest());
+  assert.equal(manifest.name,'Organum — Nueva pestaña y enlaces');
+  assert.equal(manifest.short_name,'Organum');
+  assert.equal(manifest.action.default_title,'Guardar en Organum');
+  for(const size of [16,32,48,128])assert.equal(manifest.icons[size],`icons/icon-${size}.png`);
   const errors=[];
   context.on('page', page=>page.on('pageerror',error=>errors.push(error.message)));
   const library = await context.newPage();
@@ -28,6 +33,9 @@ try {
   await capture.setViewportSize({width:400,height:600});
   await capture.goto(`${root}/popup.html`);
   await capture.locator('#capture-form').waitFor();
+  assert.equal(await capture.locator('.capture-header h1').textContent(),'Organum');
+  assert.equal(await capture.title(),'Guardar en Organum');
+  await capture.locator('.capture-brand-icon').evaluate(async image=>{await image.decode();if(!image.naturalWidth)throw new Error('Organum logo failed to load');});
   await capture.locator('[name=url]').fill('https://example.org/extension-test');
   await capture.locator('[name=title]').fill('Página guardada desde la extensión');
   await capture.locator('#edit-apply').click();
@@ -54,15 +62,18 @@ try {
   await library.locator('.link-card-title').waitFor();
   assert.equal(await library.locator('.link-card-title').textContent(),'Página guardada desde la extensión');
   assert.equal(await library.locator('.tag-chip.first-tag').textContent(),'Desarrollo');
-  // A second popup keeps its destination and duplicate rejection stays in the form.
+  // A new popup resets to Organizar después in the active library organization.
   await capture.reload();
   await capture.locator('#capture-form').waitFor();
-  assert.equal(await capture.locator('[name=collection]').inputValue(),dest.collectionId);
+  assert.equal(await capture.locator('[name=collection]').inputValue(),'__quick__');
+  assert.equal(await capture.locator('#destination-name').textContent(),'Organizar después');
+  assert.equal(await capture.locator('#capture-destination-fields').isVisible(),false);
   await capture.locator('[name=url]').fill('https://example.org/extension-test');
   await capture.locator('#edit-apply').click();
+  // V35 allows another occurrence in a different destination.
+  assert.equal(await capture.locator('#capture-submit').textContent(),'Guardar también aquí');
   await capture.locator('#capture-submit').click();
-  await capture.locator('#capture-error:not([hidden])').waitFor();
-  assert.ok((await capture.locator('#capture-error').textContent()).includes('ya está'));
+  await capture.locator('#capture-success').waitFor();
   // Background context-menu payload and popup share the extension origin.
   const key = await worker.evaluate(async()=>{
     const key='capture:test';
@@ -75,7 +86,16 @@ try {
   assert.equal(await capture.locator('[name=title]').inputValue(),'Captura contextual');
   await capture.locator('#capture-submit').click();
   await capture.waitForFunction(()=>document.querySelector('#capture-form').hidden);
-  await library.waitForFunction(()=>document.querySelectorAll('[data-link-card]').length===2);
+  const quickDestination=await capture.evaluate(async()=> (await chrome.storage.local.get('lastDestination')).lastDestination);
+  await library.goto(`${root}/index.html#org/${quickDestination.organizationId}/collection/${quickDestination.collectionId}`);
+  await library.waitForFunction(()=>document.querySelectorAll('.organizer-row').length===2);
+  await library.keyboard.press('Control+k');
+  await library.locator('#command-query').fill('example.org');
+  await library.waitForFunction(()=>document.querySelectorAll('[role=option]').length===3);
+  await library.locator('#command-type').selectOption('link');
+  assert.equal(await library.locator('[role=option]').count(),3);
+  await library.keyboard.press('Escape');
+  assert.equal(await library.locator('.command-search').isVisible(),false);
   assert.equal(await worker.evaluate(async key=>Boolean((await chrome.storage.session.get(key))[key]),key),false);
   await library.screenshot({path:'.tmp/extension/newtab.png'});
   await capture.locator('#capture-another').click();
@@ -84,13 +104,34 @@ try {
   await capture.locator('#edit-apply').click();
   await capture.screenshot({path:'.tmp/extension/popup.png'});
   assert.ok(await capture.evaluate(()=>document.documentElement.scrollHeight<=620),'Capture panel should fit without a long form');
-  await capture.locator('[data-theme-choice=dark]').click();
+  await capture.locator('[data-action=cycle-theme]').click();
+  await capture.locator('[data-theme-choice=dark]').check();
+  await capture.locator('[data-theme-close]').last().click();
   assert.equal(await capture.evaluate(()=>document.documentElement.dataset.theme),'dark');
+  await library.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   assert.equal(await library.evaluate(()=>document.documentElement.dataset.theme),'dark');
   await capture.screenshot({path:'.tmp/extension/popup-dark.png'});
-  await capture.locator('[data-theme-choice=light]').click();
+  await capture.locator('[data-action=cycle-theme]').click();
+  await capture.locator('[data-theme-choice=light]').check();
+  await capture.locator('[data-theme-close]').last().click();
+  for(const mode of ['bruma','lino','grafito','ciruela','marino','slate']) {
+    await capture.locator('[data-action=cycle-theme]').click();
+    await capture.locator(`[data-theme-choice=${mode}]`).check();
+    await capture.locator('[data-theme-close]').last().click();
+    await library.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);
+    assert.equal(await capture.evaluate(()=>document.documentElement.dataset.theme),mode);
+  }
+  await library.locator('[data-action=link-menu]').first().click();
+  await library.locator('[data-action=toggle-pin]').click();
+  await library.waitForFunction(()=>document.querySelectorAll('.pinned-shortcut').length===1);
+  await library.keyboard.press('Control+k');
+  await library.locator('#command-query').fill('#Desarrollo');
+  await library.waitForFunction(()=>document.querySelector('#command-type option[value=tag]')?.textContent.includes('1'));
+  await library.locator('#command-type').selectOption('tag');
+  await library.locator('#command-query').press('Enter');
+  await library.waitForFunction(()=>document.querySelector('h1')?.textContent==='Desarrollo');
   assert.deepEqual(errors,[]);
-  const report={extensionId:id,newTabOverride:true,csp:true,sharedIndexedDB:true,organizationsSpacesCollections:true,taggedCapture:true,rememberedDestination:true,duplicateRejected:true,contextPayload:true,liveRefresh:true};
+  const report={extensionId:id,newTabOverride:true,csp:true,sharedIndexedDB:true,organizationsSpacesCollections:true,taggedCapture:true,quickDefault:true,additionalDestination:true,contextPayload:true,liveRefresh:true};
   writeFileSync('.tmp/extension/report.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));
 } finally {await context.close();}

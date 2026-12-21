@@ -1,0 +1,22 @@
+/* Tag V13: one category hue, adapted to the current theme surface. */
+[data-tag-color]{--tag-hue:255;--tag-chroma:.045;--tag-ink-chroma:.14;--tag-dot-chroma:.19}
+[data-tag-color=neutral]{--tag-chroma:0;--tag-ink-chroma:0;--tag-dot-chroma:0}
+[data-tag-color=violeta]{--tag-hue:300}
+[data-tag-color=azul]{--tag-hue:255}
+[data-tag-color=turquesa]{--tag-hue:185}
+[data-tag-color=verde]{--tag-hue:145}
+[data-tag-color=ambar]{--tag-hue:80}
+[data-tag-color=naranja]{--tag-hue:50}
+[data-tag-color=rosa]{--tag-hue:350}
+[data-tag-color]{--tag-base:oklch(.95 var(--tag-chroma) var(--tag-hue));--tag-ink:oklch(.38 var(--tag-ink-chroma) var(--tag-hue));--tag-dot:oklch(.57 var(--tag-dot-chroma) var(--tag-hue));--tag-bg:color-mix(in oklab,var(--tag-base) 82%,var(--surface));--tag-hover:color-mix(in oklab,var(--tag-base) 65%,var(--subtle))}
+:root[data-appearance=dark] [data-tag-color]{--tag-base:oklch(.30 var(--tag-chroma) var(--tag-hue));--tag-ink:oklch(.88 var(--tag-ink-chroma) var(--tag-hue));--tag-dot:oklch(.76 var(--tag-dot-chroma) var(--tag-hue));--tag-bg:color-mix(in oklab,var(--tag-base) 68%,var(--surface));--tag-hover:color-mix(in oklab,var(--tag-base) 80%,var(--subtle))}
+:root .tag-chip[data-tag-color]{position:relative;background:var(--tag-bg);color:var(--tag-ink);border:0;border-radius:5px;min-block-size:22px;padding:3px 7px;padding-inline-start:17px;font-size:11px;font-weight:500;line-height:1.25;box-shadow:none}
+:root .tag-chip[data-tag-color]::before{content:'';position:absolute;inset-inline-start:7px;inset-block-start:50%;transform:translateY(-50%);inline-size:5px;block-size:5px;border-radius:50%;background:var(--tag-dot);pointer-events:none}
+:root .compact-tags .tag-chip[data-tag-color]{font-size:10px}
+.compact-tags :is(.more-tags,.tag-count){background:transparent;border:0;color:var(--muted);box-shadow:none;font-weight:500}
+@media(hover:hover){:root .tag-chip[data-tag-color]:hover{background:var(--tag-hover);border-color:transparent}}
+.tag-catalog-row[data-tag-color]>a>svg{color:var(--tag-ink);background:var(--tag-bg);border-radius:6px;padding:3px;box-sizing:content-box}
+@media(pointer:coarse){:root .tag-chip[data-tag-color],:root .collection-card .compact-tags .tag-chip[data-tag-color]{min-block-size:32px}}
+@media(forced-colors:active){:root .tag-chip[data-tag-color]{border:1px solid ButtonText;background:Canvas;color:LinkText}:root .tag-chip[data-tag-color]::before{background:currentColor}}
+
+:root .tag-editor-selected .tag-chip[data-tag-color]{min-block-size:32px}

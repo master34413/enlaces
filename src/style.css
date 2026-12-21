@@ -271,15 +271,6 @@ small { color: var(--muted); }
 .local-copy strong, .local-copy small { display: block; }
 .local-copy strong { color: var(--sidebar-text); font-size: 12px; font-weight: 550; }
 .local-copy small { color: var(--sidebar-muted); font-size: 11px; margin-block-start: 2px; }
-@media (min-width: 681px) {
-  .shell.sidebar-collapsed { grid-template-columns: 64px 64px minmax(0, 1fr); }
-  .sidebar-collapsed .rail { padding-inline: 8px; }
-  .sidebar-collapsed .rail-header { justify-content: center; }
-  .sidebar-collapsed .brand, .sidebar-collapsed .rail .nav-label, .sidebar-collapsed .rail .nav-count,
-  .sidebar-collapsed .nav-section-label, .sidebar-collapsed .local-copy { display: none; }
-  .sidebar-collapsed .rail .nav-link, .sidebar-collapsed .rail .local { justify-content: center; padding-inline: 0; }
-  .sidebar-collapsed .nav-head { justify-content: center; margin-block-start: 10px; }
-}
 .workspace { min-inline-size: 0; }
 .topbar {
   min-block-size: 58px;
@@ -407,7 +398,8 @@ label.button:has(+ .file-input:focus-visible) { outline: 2px solid var(--blue); 
 .tag-editor input { inline-size: 100%; min-block-size: 42px; padding: 9px 10px; border: 1px solid var(--control); border-radius: 8px; background: var(--canvas); }
 .tag-editor [role="listbox"] { max-block-size: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 .tag-editor [role="option"] { padding: 10px; min-block-size: 40px; border-radius: 5px; cursor: pointer; overflow-wrap: anywhere; }
-.tag-editor [role="option"]:hover, .tag-editor [aria-selected="true"] { background: var(--subtle); }
+@media (hover:hover) { .tag-editor [role="option"]:hover { background: var(--subtle); } }
+.tag-editor [aria-selected="true"] { background: var(--subtle); }
 .tag-editor-message { font-size: 12px; color: var(--muted); }
 .link-table td > .tag-chips { margin: 5px 0 0 35px; }
 @media (max-width: 680px) {
@@ -469,7 +461,7 @@ label.button:has(+ .file-input:focus-visible) { outline: 2px solid var(--blue); 
 .table-titlebar, .import-banner { padding: 13px 15px; background: var(--rail); border-start-start-radius: 11px; border-start-end-radius: 11px; }
 .link-table { border-collapse: collapse; inline-size: 100%; table-layout: fixed; }
 .link-table th { padding: 8px 13px; text-align: start; font-size: 12px; color: var(--muted); background: var(--subtle); }
-.link-table :is(th, td):last-child { inline-size: 87px; }
+.link-table :is(th, td):last-child { inline-size: 120px; }
 /* Fixed table layout needs definite column widths. min(%, px) leaves these
    columns unresolved, distributing the title's space equally to metadata. */
 .link-table .domain { inline-size: 185px; }
@@ -596,7 +588,12 @@ dialog.side {
 }
 .action-menu {
   position: fixed;
-  inline-size: 218px;
+  inline-size: min(264px, calc(100vw - 16px));
+  max-block-size: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   margin: 0;
   padding: 6px;
@@ -606,7 +603,8 @@ dialog.side {
   background: var(--canvas);
 }
 .action-menu:popover-open { display: grid; }
-.action-menu .button { min-block-size: 36px; justify-content: start; }
+.action-menu .button { min-block-size: 36px; justify-content: start; min-inline-size: 0; inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.action-menu .button svg { flex-shrink: 0; }
 .toast {
   position: fixed;
   z-index: 2;
@@ -661,7 +659,6 @@ dialog.side {
   .rail, .org-rail { display: none; }
   body.navigation-open { overflow: hidden; }
   .nav-open .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 2; padding: 0; border: 0; background: #0008; cursor: default; }
-  .rail-header [data-action="toggle-sidebar"] { display: none; }
   .rail-header [data-action="toggle-nav"] { display: inline-flex; }
   .nav-open .rail {
     position: fixed;
@@ -687,7 +684,7 @@ dialog.side {
   }
   .organization-dialog .dialog-actions > .button { inline-size: 100%; }
   .link-table .path { display: none; }
-  .link-table :is(th, td):last-child { inline-size: 80px; padding-inline: 7px; }
+  .link-table :is(th, td):last-child { inline-size: 108px; padding-inline: 7px; }
   .collection-head { padding-inline-end: 5px; gap: 5px; }
   .preview-link .domain { display: none; }
   .import-banner { flex-wrap: wrap; }

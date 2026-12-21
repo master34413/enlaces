@@ -1,0 +1,76 @@
+/* Approved Sidebar V2: stable 52px header, one central scroll, compact footer. */
+.rail{padding:0 12px;gap:0}
+.rail .rail-header{min-block-size:52px;block-size:52px;padding-block:0;gap:6px}
+.rail .brand{gap:8px;padding:0;min-inline-size:0}
+.rail .brand-mark{inline-size:24px;block-size:24px;min-inline-size:24px;background:var(--subtle);border-radius:7px;font-size:9px;font-weight:650;color:var(--ink)}
+.organization-label{min-inline-size:0}.rail .brand strong{font-size:13px;font-weight:600}
+.rail .rail-header>.icon-button{inline-size:32px;block-size:32px;min-inline-size:32px;padding:0}
+.rail .navigation{padding-block:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--control) transparent;gap:4px}
+.navigation .space-links{overflow:visible;flex:none;min-block-size:auto}
+.rail .space-links{display:flex;flex-direction:column;gap:4px}
+.rail .space-links .nav-link{position:relative}
+.rail .space-links .nav-link>svg{flex:none;stroke-width:1.65}
+@media(hover:hover) and (pointer:fine){.rail .space-links .nav-link:not([aria-current]):hover{background:color-mix(in oklab,var(--sidebar-selected) 48%,var(--canvas));color:var(--sidebar-text)}}
+.navigation>.nav-section-label{margin:12px 0 0;font-size:11px;padding-block:0 8px;letter-spacing:.04em}
+.rail .nav-head{margin-block:12px 4px;min-block-size:32px;font-size:11px;flex:none}
+.rail .nav-section-label{font-size:11px;letter-spacing:.04em;font-weight:600}
+.rail .nav-link{min-block-size:40px;flex:none;font-size:13px;font-weight:400}
+.rail .nav-link[aria-current=page]{font-weight:600}
+.nav-count,.pin-count{font-variant-numeric:tabular-nums}
+.rail .nav-head .icon-button{inline-size:28px;block-size:32px;padding:0;min-inline-size:28px}
+.rail .nav-head .icon-button svg{inline-size:14px;block-size:14px}
+.pinned-section{flex:none;margin-block-end:4px}
+.rail .pinned-head{margin:0 0 4px;gap:4px;justify-content:start}
+.pinned-head .nav-section-label{flex:1;padding-inline:0}
+.pin-count{font-size:10px;color:var(--muted)}
+.pinned-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.pinned-shortcut{display:flex;align-items:center;justify-content:center;min-block-size:40px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
+.pinned-shortcut .link-symbol{inline-size:24px;block-size:24px;background:transparent}
+.pinned-shortcut .site-favicon{inline-size:18px;block-size:18px}
+.pin-empty{inline-size:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:11px}
+.pin-empty svg{inline-size:14px;block-size:14px}
+.rail .rail-footer{display:flex;align-items:center;gap:4px;min-block-size:72px;padding:0;margin:0;border-block-start:1px solid var(--line)}
+.rail .rail-footer .local{flex:1;min-inline-size:0;inline-size:auto;min-block-size:0;padding:0;margin:0;border:0;gap:7px}
+.rail-footer .local>svg{inline-size:15px;block-size:15px;flex:none}
+.rail-footer .local-copy strong{font-size:11px;font-weight:500}.rail-footer .local-copy small{font-size:9px}
+.rail-footer>.icon-button{inline-size:32px;block-size:32px;min-inline-size:32px;padding:0;flex:none}.rail-footer>.icon-button svg{inline-size:16px;block-size:16px}
+.org-rail .org-shortcut[aria-current]{font-weight:650}
+.sidebar-dialog{inline-size:min(480px,calc(100% - 24px));max-block-size:calc(100dvh - 32px);padding:0;border-radius:14px}
+.sidebar-dialog[open]{display:flex;flex-direction:column}.sidebar-dialog .dialog-header{flex:none;gap:12px}.sidebar-dialog .dialog-header h2{font-size:21px}
+.sidebar-dialog-anchored{position:fixed;inset:auto;margin:0;inline-size:280px}.sidebar-dialog-anchored .dialog-header{padding:14px 16px 10px}.sidebar-dialog-anchored .dialog-header h2{font-size:16px}.sidebar-dialog-anchored .dialog-header p{font-size:11px}.sidebar-dialog-anchored .sidebar-dialog-body{padding-inline:12px}.sidebar-dialog-anchored::backdrop{background:transparent}
+.sidebar-dialog-body{padding:0 20px 16px;min-block-size:0;overflow:auto;overscroll-behavior:contain}
+.sidebar-dialog-status{font-size:12px;color:var(--muted);padding:0 20px;flex:none;margin:0 0 12px;min-block-size:18px}
+.sidebar-dialog[data-mode="pin-picker"]{inline-size:min(680px,calc(100% - 24px));max-inline-size:none;max-block-size:min(740px,calc(100dvh - 48px));margin:64px auto auto;padding:0;border-radius:16px;overflow:hidden}
+.sidebar-dialog[data-mode="pin-picker"] .command-input input{outline:0;box-shadow:none;border:0;min-block-size:30px;padding:5px 0;border-radius:0}
+.pin-picker-context{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-block-end:1px solid var(--line);font-size:12px;color:var(--muted);flex:none}
+.pin-picker-context strong{font-weight:550;color:var(--ink)}.pin-picker-count{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px}
+.sidebar-dialog[data-mode="pin-picker"] .sidebar-dialog-body{padding:10px;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--control) transparent}
+.pin-result-heading{font-size:10px;letter-spacing:.06em;font-weight:650;color:var(--muted);margin:6px 8px}
+.sidebar-dialog .pin-results button{min-inline-size:0;gap:12px;min-block-size:64px;padding:10px;border-radius:8px;color:var(--ink)}
+.sidebar-dialog .pin-results button[aria-selected="true"]{background:var(--subtle)}
+.pin-results .link-symbol{flex:none}.pin-result-copy{min-inline-size:0;flex:1}
+.sidebar-dialog .pin-results strong{font-size:13px;line-height:1.45;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sidebar-dialog .pin-results small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-dialog .pin-results .pin-result-action{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:10px;color:var(--muted);flex:0 0 64px;white-space:nowrap}
+.pin-result-action svg{inline-size:15px;block-size:15px;flex:none}.pin-capacity{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px;background:var(--subtle);border-radius:8px;font-size:12px}
+.pin-query{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:0 20px 12px;border:1px solid var(--control);border-radius:8px;flex:none}.pin-query input{inline-size:100%;min-inline-size:0;background:transparent;border:0}.pin-query svg{inline-size:16px;block-size:16px}
+.pin-help,.pin-limit{font-size:12px;color:var(--muted);margin:10px 0}
+.pin-results,.pin-manage-list{list-style:none;margin:0;padding:0}
+.pin-results button{inline-size:100%;display:flex;align-items:center;gap:10px;min-block-size:58px;border:0;background:transparent;border-radius:8px;padding:10px;text-align:start}
+.pin-results button>span:not(.link-symbol){flex:1;min-inline-size:0}.pin-results strong{display:block;font-size:13px;overflow-wrap:anywhere}.pin-results small{display:block;font-size:11px;color:var(--muted)}
+.pin-results button:disabled{opacity:.6;cursor:default}.pin-results button>svg{inline-size:16px;block-size:16px}
+.pin-manage-list li{display:flex;align-items:center;gap:6px;min-block-size:52px;border-block-end:1px solid var(--line);padding-block:6px}
+.pin-manage-list li>svg{inline-size:13px;block-size:13px;flex:none;color:var(--muted);cursor:grab}
+.pin-manage-list li[data-pin-drop]{box-shadow:inset 0 2px var(--ink);background:var(--subtle)}
+.pin-manage-list a{flex:1;min-inline-size:0;font-size:12px;overflow-wrap:anywhere}.pin-manage-list button{display:grid;place-items:center;inline-size:30px;block-size:34px;flex:none;padding:0;border:0;background:transparent;border-radius:6px}.pin-manage-list button svg{inline-size:15px;block-size:15px}
+.sidebar-utilities .nav-link,.sidebar-space-list .nav-link{color:var(--ink);background:transparent;border:0}.sidebar-utilities p{font-size:12px;color:var(--muted)}
+@media(hover:hover){.pinned-shortcut:hover,.pin-results button:not(:disabled):hover,.pin-manage-list button:not(:disabled):hover{background:var(--line)}}
+@media(max-width:680px){
+ .sidebar-dialog[data-mode="pin-picker"]{margin-block-start:12px;max-block-size:calc(100dvh - 24px)}
+ .pin-picker-context{padding-inline:12px}.sidebar-dialog .pin-results .pin-result-action{flex-basis:20px;font-size:0;gap:0}
+ .rail .rail-header>.icon-button{inline-size:44px;block-size:44px;min-inline-size:44px}
+ .pinned-shortcut{min-block-size:44px}.rail .nav-head .icon-button{inline-size:32px;block-size:36px;min-inline-size:32px}
+ .rail-footer>.icon-button{inline-size:40px;block-size:44px;min-inline-size:40px}
+ .sidebar-dialog{max-block-size:calc(100dvh - 16px)}
+ .pin-manage-list button{inline-size:32px;block-size:44px}
+}

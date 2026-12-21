@@ -22,6 +22,11 @@ test('single-column cards use the vertical midpoint', () => {
   assert.deepEqual(gridInsertion(column, 280, 400), {id:'c',after:false,axis:'block'});
   assert.deepEqual(gridInsertion(column, 5, 650), {id:'c',after:true,axis:'block'});
 });
+test('an anchored system card does not make a multi-column draggable grid look like one column',()=>{
+  const partial=grid.slice(1);
+  assert.deepEqual(gridInsertion(partial,580,100),{id:'b',after:true,axis:'inline'});
+  assert.deepEqual(gridInsertion(partial,15,500),{id:'c',after:false,axis:'inline'});
+});
 test('RTL respects reading order rather than visual left-to-right order', () => {
   const rtl = grid.map(rect=>({...rect,left:rect.left===0?316:0}));
   assert.deepEqual(gridInsertion(rtl, 570, 50, true), {id:'a',after:false,axis:'inline'});

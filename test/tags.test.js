@@ -58,12 +58,12 @@ test('v2 migration preserves original metadata and promotes only readable link t
   assert.equal(migrateWorkspace(migrated), migrated);
 });
 
-test('v4 backup round-trips catalogs and references, including unused tags', () => {
+test('v5 backup round-trips catalogs and references, including unused tags', () => {
   const { workspace, org, links } = populated();
   assignTagNames(org, links[0], ['Diseño', 'Referencias']);
   createTag(org, 'Sin usar');
   const backup = exportWorkspace(workspace);
-  assert.equal(backup.version, 4);
+  assert.equal(backup.version, 5);
   const restored = planWorkspaceImport(emptyWorkspace(), parseImport(JSON.stringify(backup)));
   assert.deepEqual(restored.next.organizations[0].tags, org.tags);
   const records = (organization) => allLinks(organization).map(({ link, space, collection }) =>

@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { backupFormat, emptyLibrary, findCollection, findSpace, newId, PERSONAL } from './library.js';
 import { findTag, upgradeOrganizationTags } from './tags.js';
 
@@ -9,7 +10,7 @@ export function makeOrganization(name, id = newId()) {
 }
 
 export const emptyWorkspace = () => ({
-  schemaVersion: 4, revision: 0, organizations: [makeOrganization('Biblioteca personal', DEFAULT_ORGANIZATION)],
+  schemaVersion: 4, revision: 0, organizations: [makeOrganization(tr("Biblioteca personal"), DEFAULT_ORGANIZATION)],
 });
 
 export function migrateWorkspace(value) {
@@ -22,7 +23,7 @@ export function migrateWorkspace(value) {
     return next;
   }
   if (!Array.isArray(value?.spaces) || (value.schemaVersion !== undefined && value.schemaVersion !== 1)) {
-    throw new Error('La versión de la biblioteca no es compatible.');
+    throw new Error(tr("La versión de la biblioteca no es compatible."));
   }
   const next = emptyWorkspace();
   next.revision = value.revision ?? 0;
@@ -63,18 +64,22 @@ export function readOrganizationRoute(hash, workspace, preferredId) {
   const organization = requested !== undefined
     ? findOrganization(workspace, requested) || preferred
     : legacyOwner || preferred;
+  if(kind==='collection'&&(!requested||requested===organization.id)){
+    const found=findCollection(organization,id);
+    if(found?.collection.sourceKey==='organum:organize-later')return {orgId:organization.id,kind:'later'};
+  }
   if (kind === 'collection' && (!requested || requested === organization.id) && !findCollection(organization, id)) {
     const converted = organization.spaces.find((space) => space.collections.some((collection) => collection.convertedFrom?.id === id));
     if (converted) return { orgId: organization.id, kind: 'space', id: converted.id };
   }
   const valid = (!requested || requested === organization.id) && ownsView(organization);
   return valid ? { orgId: organization.id, kind, id } :
-    { orgId: organization.id, kind: ['import', 'tags', 'untagged'].includes(kind) ? kind : 'all' };
+    { orgId: organization.id, ...(kind === 'activity' ? {id: /^[0-9]{4}-[0-9]{2}-[0-9]{2}~[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(id) || id === 'unknown' ? id : ''} : {}), kind: ['import', 'tags', 'untagged', 'later', 'dashboard', 'spaces', 'collections', 'activity'].includes(kind) ? kind : 'all' };
 }
 
 export function exportWorkspace(workspace) {
   return {
-    format: backupFormat, version: 4, exportedAt: new Date().toISOString(), organizations: workspace.organizations,
+    format: backupFormat, version: workspace.organizations.some(o=>o.pinnedItems?.length) ? 6 : 5, exportedAt: new Date().toISOString(), organizations: workspace.organizations,
   };
 }
 

@@ -1,227 +1,57 @@
-/* Generated from the approved V7 OKLCH palette. */
-[data-color="violeta"] {
-  --card-body: #f0ecf8;
-  --card-header: #e1d9f4;
-  --card-footer: #eae5f5;
-  --card-hover: #dbd2ef;
-  --card-accent: #6a33ad;
-  --card-border: #a693cb;
-}
-:root[data-theme="dark"] [data-color="violeta"] {
-  --card-body: #1f1331;
-  --card-header: #2d1b47;
-  --card-footer: #241739;
-  --card-hover: #382357;
-  --card-accent: #cbbaee;
-  --card-border: #5f4588;
-}
-[data-color="azul"] {
-  --card-body: #e8eff8;
-  --card-header: #d0e0f4;
-  --card-footer: #dfe9f5;
-  --card-hover: #c8d9ef;
-  --card-accent: #275895;
-  --card-border: #81a1ca;
-}
-:root[data-theme="dark"] [data-color="azul"] {
-  --card-body: #0f1b2b;
-  --card-header: #16273d;
-  --card-footer: #122031;
-  --card-hover: #1c314c;
-  --card-accent: #a9c7ee;
-  --card-border: #3c5779;
-}
-[data-color="turquesa"] {
-  --card-body: #cff8f5;
-  --card-header: #88f4ed;
-  --card-footer: #b8f6f1;
-  --card-hover: #8cebe5;
-  --card-accent: #2b635f;
-  --card-border: #77aaa6;
-}
-:root[data-theme="dark"] [data-color="turquesa"] {
-  --card-body: #111d1c;
-  --card-header: #172a29;
-  --card-footer: #142221;
-  --card-hover: #1e3533;
-  --card-accent: #6fd9d2;
-  --card-border: #3f5c59;
-}
-[data-color="verde"] {
-  --card-body: #d8f8de;
-  --card-header: #a4f4b4;
-  --card-footer: #c7f6cf;
-  --card-hover: #93f1a8;
-  --card-accent: #2a673a;
-  --card-border: #77ae82;
-}
-:root[data-theme="dark"] [data-color="verde"] {
-  --card-body: #101f13;
-  --card-header: #172c1c;
-  --card-footer: #132417;
-  --card-hover: #1e3724;
-  --card-accent: #6fe08c;
-  --card-border: #3f5e45;
-}
-[data-color="ambar"] {
-  --card-body: #f8eddb;
-  --card-header: #f4dab1;
-  --card-footer: #f6e6cc;
-  --card-hover: #efd3a5;
-  --card-accent: #6d5326;
-  --card-border: #b49a70;
-}
-:root[data-theme="dark"] [data-color="ambar"] {
-  --card-body: #201a0f;
-  --card-header: #2e2515;
-  --card-footer: #251e12;
-  --card-hover: #3a2e1b;
-  --card-accent: #ecbb66;
-  --card-border: #61533b;
-}
-[data-color="naranja"] {
-  --card-body: #f8ebe6;
-  --card-header: #f4d7cb;
-  --card-footer: #f5e4dc;
-  --card-hover: #efd0c2;
-  --card-accent: #844425;
-  --card-border: #ce8d6f;
-}
-:root[data-theme="dark"] [data-color="naranja"] {
-  --card-body: #27160e;
-  --card-header: #372015;
-  --card-footer: #2d1a11;
-  --card-hover: #44281b;
-  --card-accent: #eeb59c;
-  --card-border: #704b3b;
-}
-[data-color="rosa"] {
-  --card-body: #f8eaef;
-  --card-header: #f4d4df;
-  --card-footer: #f5e2e8;
-  --card-hover: #f0ccd9;
-  --card-accent: #902d5c;
-  --card-border: #cf84a1;
-}
-:root[data-theme="dark"] [data-color="rosa"] {
-  --card-body: #2a111c;
-  --card-header: #3c1928;
-  --card-footer: #311420;
-  --card-hover: #4b1f32;
-  --card-accent: #efafc7;
-  --card-border: #794158;
-}
-@supports (color: oklch(0.5 0 0)) {
-[data-color="violeta"] {
-  --card-body: oklch(0.95 0.016 300);
-  --card-header: oklch(0.9 0.037 300);
-  --card-footer: oklch(0.93 0.023 300);
-  --card-hover: oklch(0.88 0.041 300);
-  --card-accent: oklch(0.46 0.184 300);
-  --card-border: oklch(0.7 0.083 300);
-}
-:root[data-theme="dark"] [data-color="violeta"] {
-  --card-body: oklch(0.22 0.058 300);
-  --card-header: oklch(0.27 0.079 300);
-  --card-footer: oklch(0.24 0.064 300);
-  --card-hover: oklch(0.31 0.091 300);
-  --card-accent: oklch(0.82 0.074 300);
-  --card-border: oklch(0.45 0.108 300);
-}
-[data-color="azul"] {
-  --card-body: oklch(0.95 0.014 255);
-  --card-header: oklch(0.9 0.032 255);
-  --card-footer: oklch(0.93 0.02 255);
-  --card-hover: oklch(0.88 0.035 255);
-  --card-accent: oklch(0.46 0.113 255);
-  --card-border: oklch(0.7 0.071 255);
-}
-:root[data-theme="dark"] [data-color="azul"] {
-  --card-body: oklch(0.22 0.036 255);
-  --card-header: oklch(0.27 0.048 255);
-  --card-footer: oklch(0.24 0.039 255);
-  --card-hover: oklch(0.31 0.056 255);
-  --card-accent: oklch(0.82 0.064 255);
-  --card-border: oklch(0.45 0.066 255);
-}
-[data-color="turquesa"] {
-  --card-body: oklch(0.95 0.043 190);
-  --card-header: oklch(0.9 0.101 190);
-  --card-footer: oklch(0.93 0.063 190);
-  --card-hover: oklch(0.88 0.091 190);
-  --card-accent: oklch(0.46 0.059 190);
-  --card-border: oklch(0.7 0.054 190);
-}
-:root[data-theme="dark"] [data-color="turquesa"] {
-  --card-body: oklch(0.22 0.018 190);
-  --card-header: oklch(0.27 0.025 190);
-  --card-footer: oklch(0.24 0.02 190);
-  --card-hover: oklch(0.31 0.029 190);
-  --card-accent: oklch(0.82 0.099 190);
-  --card-border: oklch(0.45 0.034 190);
-}
-[data-color="verde"] {
-  --card-body: oklch(0.95 0.049 150);
-  --card-header: oklch(0.9 0.118 150);
-  --card-footer: oklch(0.93 0.072 150);
-  --card-hover: oklch(0.88 0.135 150);
-  --card-accent: oklch(0.46 0.095 150);
-  --card-border: oklch(0.7 0.086 150);
-}
-:root[data-theme="dark"] [data-color="verde"] {
-  --card-body: oklch(0.22 0.03 150);
-  --card-header: oklch(0.27 0.04 150);
-  --card-footer: oklch(0.24 0.033 150);
-  --card-hover: oklch(0.31 0.046 150);
-  --card-accent: oklch(0.82 0.158 150);
-  --card-border: oklch(0.45 0.055 150);
-}
-[data-color="ambar"] {
-  --card-body: oklch(0.95 0.027 80);
-  --card-header: oklch(0.9 0.061 80);
-  --card-footer: oklch(0.93 0.038 80);
-  --card-hover: oklch(0.88 0.068 80);
-  --card-accent: oklch(0.46 0.071 80);
-  --card-border: oklch(0.7 0.065 80);
-}
-:root[data-theme="dark"] [data-color="ambar"] {
-  --card-body: oklch(0.22 0.022 80);
-  --card-header: oklch(0.27 0.03 80);
-  --card-footer: oklch(0.24 0.024 80);
-  --card-hover: oklch(0.31 0.035 80);
-  --card-accent: oklch(0.82 0.118 80);
-  --card-border: oklch(0.45 0.041 80);
-}
-[data-color="naranja"] {
-  --card-body: oklch(0.95 0.016 45);
-  --card-header: oklch(0.9 0.036 45);
-  --card-footer: oklch(0.93 0.022 45);
-  --card-hover: oklch(0.88 0.04 45);
-  --card-accent: oklch(0.46 0.098 45);
-  --card-border: oklch(0.7 0.09 45);
-}
-:root[data-theme="dark"] [data-color="naranja"] {
-  --card-body: oklch(0.22 0.031 45);
-  --card-header: oklch(0.27 0.042 45);
-  --card-footer: oklch(0.24 0.034 45);
-  --card-hover: oklch(0.31 0.048 45);
-  --card-accent: oklch(0.82 0.075 45);
-  --card-border: oklch(0.45 0.057 45);
-}
-[data-color="rosa"] {
-  --card-body: oklch(0.95 0.016 355);
-  --card-header: oklch(0.9 0.038 355);
-  --card-footer: oklch(0.93 0.023 355);
-  --card-hover: oklch(0.88 0.043 355);
-  --card-accent: oklch(0.46 0.141 355);
-  --card-border: oklch(0.7 0.098 355);
-}
-:root[data-theme="dark"] [data-color="rosa"] {
-  --card-body: oklch(0.22 0.045 355);
-  --card-header: oklch(0.27 0.06 355);
-  --card-footer: oklch(0.24 0.049 355);
-  --card-hover: oklch(0.31 0.07 355);
-  --card-accent: oklch(0.82 0.08 355);
-  --card-border: oklch(0.45 0.083 355);
-}
-}
+/* Generated from the approved Pencil V20 collection palettes. */
+:root[data-theme="light"] [data-color="verde"]{--card-body:#fbfdfc;--card-shell:#dcf2df;--card-header:#bbe6c3;--card-footer:#dcf2df;--card-hover:#e3f4e6;--card-accent:#114c24;--card-border:#9fc2a5;--card-icon:#9ad5a5;--card-head-ink:#171717;--card-head-secondary:#114c24;--card-icon-ink:#114c24;}
+:root[data-theme="light"] [data-color="azul"]{--card-body:#fbfdff;--card-shell:#dcedff;--card-header:#bddcff;--card-footer:#dcedff;--card-hover:#e4f0ff;--card-accent:#1b406e;--card-border:#a0badb;--card-icon:#9dc7fe;--card-head-ink:#171717;--card-head-secondary:#1b406e;--card-icon-ink:#1b406e;}
+:root[data-theme="light"] [data-color="violeta"]{--card-body:#fdfcfe;--card-shell:#eee6ff;--card-header:#dfd0ff;--card-footer:#eee6ff;--card-hover:#f1ebfd;--card-accent:#473368;--card-border:#bcb0d6;--card-icon:#cdb7f6;--card-head-ink:#171717;--card-head-secondary:#473368;--card-icon-ink:#473368;}
+:root[data-theme="light"] [data-color="rosa"]{--card-body:#fffcfd;--card-shell:#ffe2ec;--card-header:#fdc8db;--card-footer:#ffe2ec;--card-hover:#fde8ef;--card-accent:#632842;--card-border:#d5a9b9;--card-icon:#f4acc7;--card-head-ink:#171717;--card-head-secondary:#632842;--card-icon-ink:#632842;}
+:root[data-theme="light"] [data-color="ambar"]{--card-body:#FFFDF5;--card-shell:#FFF0B0;--card-header:#F4CD32;--card-footer:#FFF0B0;--card-hover:#FFF4CD;--card-accent:#594500;--card-border:#D5B643;--card-icon:#E0B823;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="light"] [data-color="turquesa"]{--card-body:#fbfdfd;--card-shell:#d2f3f0;--card-header:#a7e8e2;--card-footer:#d2f3f0;--card-hover:#ddf4f2;--card-accent:#004e4a;--card-border:#8fc3bf;--card-icon:#7ad7d1;--card-head-ink:#171717;--card-head-secondary:#004e4a;--card-icon-ink:#004e4a;}
+:root[data-theme="light"] [data-color="naranja"]{--card-body:#fffcfb;--card-shell:#ffe5d8;--card-header:#ffccb6;--card-footer:#ffe5d8;--card-hover:#feeae1;--card-accent:#652d11;--card-border:#d6ad9b;--card-icon:#f6b294;--card-head-ink:#171717;--card-head-secondary:#652d11;--card-icon-ink:#652d11;}
+:root[data-theme="dark"] [data-color="verde"]{--card-body:#101a12;--card-shell:#13321b;--card-header:#184525;--card-footer:#13321b;--card-hover:#182a1c;--card-accent:#aedfb7;--card-border:#345a3d;--card-icon:#1c5f31;--card-head-ink:#EDEDED;--card-head-secondary:#aedfb7;--card-icon-ink:#aedfb7;}
+:root[data-theme="dark"] [data-color="azul"]{--card-body:#101821;--card-shell:#162b45;--card-header:#1d3b61;--card-footer:#162b45;--card-hover:#192636;--card-accent:#b0d4ff;--card-border:#375173;--card-icon:#265085;--card-head-ink:#EDEDED;--card-head-secondary:#b0d4ff;--card-icon-ink:#b0d4ff;}
+:root[data-theme="dark"] [data-color="violeta"]{--card-body:#191520;--card-shell:#2e2341;--card-header:#41305c;--card-footer:#2e2341;--card-hover:#282134;--card-accent:#d8c6fc;--card-border:#55476e;--card-icon:#59417e;--card-head-ink:#EDEDED;--card-head-secondary:#d8c6fc;--card-icon-ink:#d8c6fc;}
+:root[data-theme="dark"] [data-color="rosa"]{--card-body:#1f1318;--card-shell:#3f1e2b;--card-header:#58283c;--card-footer:#3f1e2b;--card-hover:#331e26;--card-accent:#fabdd3;--card-border:#6c4052;--card-icon:#793553;--card-head-ink:#EDEDED;--card-head-secondary:#fabdd3;--card-icon-ink:#fabdd3;}
+:root[data-theme="dark"] [data-color="ambar"]{--card-body:#211E12;--card-shell:#5D4D17;--card-header:#F2CA34;--card-footer:#5D4D17;--card-hover:#332B15;--card-accent:#FFE58B;--card-border:#8D772A;--card-icon:#D6AD20;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="dark"] [data-color="turquesa"]{--card-body:#0a1a19;--card-shell:#003230;--card-header:#004643;--card-footer:#003230;--card-hover:#0d2b29;--card-accent:#96e1dc;--card-border:#185b58;--card-icon:#00605c;--card-head-ink:#EDEDED;--card-head-secondary:#96e1dc;--card-icon-ink:#96e1dc;}
+:root[data-theme="dark"] [data-color="naranja"]{--card-body:#20140f;--card-shell:#402012;--card-header:#5a2c16;--card-footer:#402012;--card-hover:#342017;--card-accent:#fcc2a9;--card-border:#6e4431;--card-icon:#7b3b1b;--card-head-ink:#EDEDED;--card-head-secondary:#fcc2a9;--card-icon-ink:#fcc2a9;}
+:root[data-theme="bruma"] [data-color="verde"]{--card-body:#fbfdfc;--card-shell:#dcf2df;--card-header:#bbe6c3;--card-footer:#dcf2df;--card-hover:#e3f4e6;--card-accent:#114c24;--card-border:#9fc2a5;--card-icon:#9ad5a5;--card-head-ink:#1B222B;--card-head-secondary:#114c24;--card-icon-ink:#114c24;}
+:root[data-theme="bruma"] [data-color="azul"]{--card-body:#fbfdff;--card-shell:#dcedff;--card-header:#bddcff;--card-footer:#dcedff;--card-hover:#e4f0ff;--card-accent:#1b406e;--card-border:#a0badb;--card-icon:#9dc7fe;--card-head-ink:#1B222B;--card-head-secondary:#1b406e;--card-icon-ink:#1b406e;}
+:root[data-theme="bruma"] [data-color="violeta"]{--card-body:#fdfcfe;--card-shell:#eee6ff;--card-header:#dfd0ff;--card-footer:#eee6ff;--card-hover:#f1ebfd;--card-accent:#473368;--card-border:#bcb0d6;--card-icon:#cdb7f6;--card-head-ink:#1B222B;--card-head-secondary:#473368;--card-icon-ink:#473368;}
+:root[data-theme="bruma"] [data-color="rosa"]{--card-body:#fffcfd;--card-shell:#ffe2ec;--card-header:#fdc8db;--card-footer:#ffe2ec;--card-hover:#fde8ef;--card-accent:#632842;--card-border:#d5a9b9;--card-icon:#f4acc7;--card-head-ink:#1B222B;--card-head-secondary:#632842;--card-icon-ink:#632842;}
+:root[data-theme="bruma"] [data-color="ambar"]{--card-body:#FFFDF5;--card-shell:#FFF0B0;--card-header:#F4CD32;--card-footer:#FFF0B0;--card-hover:#FFF4CD;--card-accent:#594500;--card-border:#D5B643;--card-icon:#E0B823;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="bruma"] [data-color="turquesa"]{--card-body:#fbfdfd;--card-shell:#d2f3f0;--card-header:#a7e8e2;--card-footer:#d2f3f0;--card-hover:#ddf4f2;--card-accent:#004e4a;--card-border:#8fc3bf;--card-icon:#7ad7d1;--card-head-ink:#1B222B;--card-head-secondary:#004e4a;--card-icon-ink:#004e4a;}
+:root[data-theme="bruma"] [data-color="naranja"]{--card-body:#fffcfb;--card-shell:#ffe5d8;--card-header:#ffccb6;--card-footer:#ffe5d8;--card-hover:#feeae1;--card-accent:#652d11;--card-border:#d6ad9b;--card-icon:#f6b294;--card-head-ink:#1B222B;--card-head-secondary:#652d11;--card-icon-ink:#652d11;}
+:root[data-theme="lino"] [data-color="verde"]{--card-body:#fbfdfc;--card-shell:#dcf2df;--card-header:#bbe6c3;--card-footer:#dcf2df;--card-hover:#e3f4e6;--card-accent:#114c24;--card-border:#9fc2a5;--card-icon:#9ad5a5;--card-head-ink:#262117;--card-head-secondary:#114c24;--card-icon-ink:#114c24;}
+:root[data-theme="lino"] [data-color="azul"]{--card-body:#fbfdff;--card-shell:#dcedff;--card-header:#bddcff;--card-footer:#dcedff;--card-hover:#e4f0ff;--card-accent:#1b406e;--card-border:#a0badb;--card-icon:#9dc7fe;--card-head-ink:#262117;--card-head-secondary:#1b406e;--card-icon-ink:#1b406e;}
+:root[data-theme="lino"] [data-color="violeta"]{--card-body:#fdfcfe;--card-shell:#eee6ff;--card-header:#dfd0ff;--card-footer:#eee6ff;--card-hover:#f1ebfd;--card-accent:#473368;--card-border:#bcb0d6;--card-icon:#cdb7f6;--card-head-ink:#262117;--card-head-secondary:#473368;--card-icon-ink:#473368;}
+:root[data-theme="lino"] [data-color="rosa"]{--card-body:#fffcfd;--card-shell:#ffe2ec;--card-header:#fdc8db;--card-footer:#ffe2ec;--card-hover:#fde8ef;--card-accent:#632842;--card-border:#d5a9b9;--card-icon:#f4acc7;--card-head-ink:#262117;--card-head-secondary:#632842;--card-icon-ink:#632842;}
+:root[data-theme="lino"] [data-color="ambar"]{--card-body:#FFFDF5;--card-shell:#FFF0B0;--card-header:#F4CD32;--card-footer:#FFF0B0;--card-hover:#FFF4CD;--card-accent:#594500;--card-border:#D5B643;--card-icon:#E0B823;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="lino"] [data-color="turquesa"]{--card-body:#fbfdfd;--card-shell:#d2f3f0;--card-header:#a7e8e2;--card-footer:#d2f3f0;--card-hover:#ddf4f2;--card-accent:#004e4a;--card-border:#8fc3bf;--card-icon:#7ad7d1;--card-head-ink:#262117;--card-head-secondary:#004e4a;--card-icon-ink:#004e4a;}
+:root[data-theme="lino"] [data-color="naranja"]{--card-body:#fffcfb;--card-shell:#ffe5d8;--card-header:#ffccb6;--card-footer:#ffe5d8;--card-hover:#feeae1;--card-accent:#652d11;--card-border:#d6ad9b;--card-icon:#f6b294;--card-head-ink:#262117;--card-head-secondary:#652d11;--card-icon-ink:#652d11;}
+:root[data-theme="grafito"] [data-color="verde"]{--card-body:#101a12;--card-shell:#13321b;--card-header:#184525;--card-footer:#13321b;--card-hover:#182a1c;--card-accent:#aedfb7;--card-border:#345a3d;--card-icon:#1c5f31;--card-head-ink:#E8EAEA;--card-head-secondary:#aedfb7;--card-icon-ink:#aedfb7;}
+:root[data-theme="grafito"] [data-color="azul"]{--card-body:#101821;--card-shell:#162b45;--card-header:#1d3b61;--card-footer:#162b45;--card-hover:#192636;--card-accent:#b0d4ff;--card-border:#375173;--card-icon:#265085;--card-head-ink:#E8EAEA;--card-head-secondary:#b0d4ff;--card-icon-ink:#b0d4ff;}
+:root[data-theme="grafito"] [data-color="violeta"]{--card-body:#191520;--card-shell:#2e2341;--card-header:#41305c;--card-footer:#2e2341;--card-hover:#282134;--card-accent:#d8c6fc;--card-border:#55476e;--card-icon:#59417e;--card-head-ink:#E8EAEA;--card-head-secondary:#d8c6fc;--card-icon-ink:#d8c6fc;}
+:root[data-theme="grafito"] [data-color="rosa"]{--card-body:#1f1318;--card-shell:#3f1e2b;--card-header:#58283c;--card-footer:#3f1e2b;--card-hover:#331e26;--card-accent:#fabdd3;--card-border:#6c4052;--card-icon:#793553;--card-head-ink:#E8EAEA;--card-head-secondary:#fabdd3;--card-icon-ink:#fabdd3;}
+:root[data-theme="grafito"] [data-color="ambar"]{--card-body:#211E12;--card-shell:#5D4D17;--card-header:#F2CA34;--card-footer:#5D4D17;--card-hover:#332B15;--card-accent:#FFE58B;--card-border:#8D772A;--card-icon:#D6AD20;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="grafito"] [data-color="turquesa"]{--card-body:#0a1a19;--card-shell:#003230;--card-header:#004643;--card-footer:#003230;--card-hover:#0d2b29;--card-accent:#96e1dc;--card-border:#185b58;--card-icon:#00605c;--card-head-ink:#E8EAEA;--card-head-secondary:#96e1dc;--card-icon-ink:#96e1dc;}
+:root[data-theme="grafito"] [data-color="naranja"]{--card-body:#20140f;--card-shell:#402012;--card-header:#5a2c16;--card-footer:#402012;--card-hover:#342017;--card-accent:#fcc2a9;--card-border:#6e4431;--card-icon:#7b3b1b;--card-head-ink:#E8EAEA;--card-head-secondary:#fcc2a9;--card-icon-ink:#fcc2a9;}
+:root[data-theme="ciruela"] [data-color="verde"]{--card-body:#101a12;--card-shell:#13321b;--card-header:#184525;--card-footer:#13321b;--card-hover:#182a1c;--card-accent:#aedfb7;--card-border:#345a3d;--card-icon:#1c5f31;--card-head-ink:#EBE8EE;--card-head-secondary:#aedfb7;--card-icon-ink:#aedfb7;}
+:root[data-theme="ciruela"] [data-color="azul"]{--card-body:#101821;--card-shell:#162b45;--card-header:#1d3b61;--card-footer:#162b45;--card-hover:#192636;--card-accent:#b0d4ff;--card-border:#375173;--card-icon:#265085;--card-head-ink:#EBE8EE;--card-head-secondary:#b0d4ff;--card-icon-ink:#b0d4ff;}
+:root[data-theme="ciruela"] [data-color="violeta"]{--card-body:#191520;--card-shell:#2e2341;--card-header:#41305c;--card-footer:#2e2341;--card-hover:#282134;--card-accent:#d8c6fc;--card-border:#55476e;--card-icon:#59417e;--card-head-ink:#EBE8EE;--card-head-secondary:#d8c6fc;--card-icon-ink:#d8c6fc;}
+:root[data-theme="ciruela"] [data-color="rosa"]{--card-body:#1f1318;--card-shell:#3f1e2b;--card-header:#58283c;--card-footer:#3f1e2b;--card-hover:#331e26;--card-accent:#fabdd3;--card-border:#6c4052;--card-icon:#793553;--card-head-ink:#EBE8EE;--card-head-secondary:#fabdd3;--card-icon-ink:#fabdd3;}
+:root[data-theme="ciruela"] [data-color="ambar"]{--card-body:#211E12;--card-shell:#5D4D17;--card-header:#F2CA34;--card-footer:#5D4D17;--card-hover:#332B15;--card-accent:#FFE58B;--card-border:#8D772A;--card-icon:#D6AD20;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="ciruela"] [data-color="turquesa"]{--card-body:#0a1a19;--card-shell:#003230;--card-header:#004643;--card-footer:#003230;--card-hover:#0d2b29;--card-accent:#96e1dc;--card-border:#185b58;--card-icon:#00605c;--card-head-ink:#EBE8EE;--card-head-secondary:#96e1dc;--card-icon-ink:#96e1dc;}
+:root[data-theme="ciruela"] [data-color="naranja"]{--card-body:#20140f;--card-shell:#402012;--card-header:#5a2c16;--card-footer:#402012;--card-hover:#342017;--card-accent:#fcc2a9;--card-border:#6e4431;--card-icon:#7b3b1b;--card-head-ink:#EBE8EE;--card-head-secondary:#fcc2a9;--card-icon-ink:#fcc2a9;}
+:root[data-theme="marino"] [data-color="verde"]{--card-body:#101a12;--card-shell:#13321b;--card-header:#184525;--card-footer:#13321b;--card-hover:#182a1c;--card-accent:#aedfb7;--card-border:#345a3d;--card-icon:#1c5f31;--card-head-ink:#EFF3FA;--card-head-secondary:#aedfb7;--card-icon-ink:#aedfb7;}
+:root[data-theme="marino"] [data-color="azul"]{--card-body:#101821;--card-shell:#162b45;--card-header:#1d3b61;--card-footer:#162b45;--card-hover:#192636;--card-accent:#b0d4ff;--card-border:#375173;--card-icon:#265085;--card-head-ink:#EFF3FA;--card-head-secondary:#b0d4ff;--card-icon-ink:#b0d4ff;}
+:root[data-theme="marino"] [data-color="violeta"]{--card-body:#191520;--card-shell:#2e2341;--card-header:#41305c;--card-footer:#2e2341;--card-hover:#282134;--card-accent:#d8c6fc;--card-border:#55476e;--card-icon:#59417e;--card-head-ink:#EFF3FA;--card-head-secondary:#d8c6fc;--card-icon-ink:#d8c6fc;}
+:root[data-theme="marino"] [data-color="rosa"]{--card-body:#1f1318;--card-shell:#3f1e2b;--card-header:#58283c;--card-footer:#3f1e2b;--card-hover:#331e26;--card-accent:#fabdd3;--card-border:#6c4052;--card-icon:#793553;--card-head-ink:#EFF3FA;--card-head-secondary:#fabdd3;--card-icon-ink:#fabdd3;}
+:root[data-theme="marino"] [data-color="ambar"]{--card-body:#211E12;--card-shell:#5D4D17;--card-header:#F2CA34;--card-footer:#5D4D17;--card-hover:#332B15;--card-accent:#FFE58B;--card-border:#8D772A;--card-icon:#D6AD20;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="marino"] [data-color="turquesa"]{--card-body:#0a1a19;--card-shell:#003230;--card-header:#004643;--card-footer:#003230;--card-hover:#0d2b29;--card-accent:#96e1dc;--card-border:#185b58;--card-icon:#00605c;--card-head-ink:#EFF3FA;--card-head-secondary:#96e1dc;--card-icon-ink:#96e1dc;}
+:root[data-theme="marino"] [data-color="naranja"]{--card-body:#20140f;--card-shell:#402012;--card-header:#5a2c16;--card-footer:#402012;--card-hover:#342017;--card-accent:#fcc2a9;--card-border:#6e4431;--card-icon:#7b3b1b;--card-head-ink:#EFF3FA;--card-head-secondary:#fcc2a9;--card-icon-ink:#fcc2a9;}
+:root[data-theme="slate"] [data-color="verde"]{--card-body:#101a12;--card-shell:#13321b;--card-header:#184525;--card-footer:#13321b;--card-hover:#182a1c;--card-accent:#aedfb7;--card-border:#345a3d;--card-icon:#1c5f31;--card-head-ink:#F7F8FC;--card-head-secondary:#aedfb7;--card-icon-ink:#aedfb7;}
+:root[data-theme="slate"] [data-color="azul"]{--card-body:#101821;--card-shell:#162b45;--card-header:#1d3b61;--card-footer:#162b45;--card-hover:#192636;--card-accent:#b0d4ff;--card-border:#375173;--card-icon:#265085;--card-head-ink:#F7F8FC;--card-head-secondary:#b0d4ff;--card-icon-ink:#b0d4ff;}
+:root[data-theme="slate"] [data-color="violeta"]{--card-body:#191520;--card-shell:#2e2341;--card-header:#41305c;--card-footer:#2e2341;--card-hover:#282134;--card-accent:#d8c6fc;--card-border:#55476e;--card-icon:#59417e;--card-head-ink:#F7F8FC;--card-head-secondary:#d8c6fc;--card-icon-ink:#d8c6fc;}
+:root[data-theme="slate"] [data-color="rosa"]{--card-body:#1f1318;--card-shell:#3f1e2b;--card-header:#58283c;--card-footer:#3f1e2b;--card-hover:#331e26;--card-accent:#fabdd3;--card-border:#6c4052;--card-icon:#793553;--card-head-ink:#F7F8FC;--card-head-secondary:#fabdd3;--card-icon-ink:#fabdd3;}
+:root[data-theme="slate"] [data-color="ambar"]{--card-body:#211E12;--card-shell:#5D4D17;--card-header:#F2CA34;--card-footer:#5D4D17;--card-hover:#332B15;--card-accent:#FFE58B;--card-border:#8D772A;--card-icon:#D6AD20;--card-head-ink:#302600;--card-head-secondary:#514000;--card-icon-ink:#302600;}
+:root[data-theme="slate"] [data-color="turquesa"]{--card-body:#0a1a19;--card-shell:#003230;--card-header:#004643;--card-footer:#003230;--card-hover:#0d2b29;--card-accent:#96e1dc;--card-border:#185b58;--card-icon:#00605c;--card-head-ink:#F7F8FC;--card-head-secondary:#96e1dc;--card-icon-ink:#96e1dc;}
+:root[data-theme="slate"] [data-color="naranja"]{--card-body:#20140f;--card-shell:#402012;--card-header:#5a2c16;--card-footer:#402012;--card-hover:#342017;--card-accent:#fcc2a9;--card-border:#6e4431;--card-icon:#7b3b1b;--card-head-ink:#F7F8FC;--card-head-secondary:#fcc2a9;--card-icon-ink:#fcc2a9;}

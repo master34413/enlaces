@@ -1,12 +1,13 @@
-# Contribuir a Enlaces
+# Contributing to Organum
 
-Requisitos: Node.js 22.12+ o 24 LTS y npm.
+English and Spanish reports are welcome. Use Node.js 24 LTS and run `npm ci`.
 
-1. Crea una rama para el cambio.
-2. Ejecuta `npm ci` y `npm run dev` para desarrollar la interfaz.
-3. Usa `npm run build:extension` para generar la extensión en `dist-extension/`.
-4. Carga esa carpeta desde la página de extensiones de tu navegador en modo desarrollador. Tras recompilar, recarga la extensión y sus páginas.
-5. Ejecuta `npm test`, `npm run build` y `npm run build:extension` antes de proponer un cambio.
+1. Create a branch for your change and use `npm run dev` for the web interface.
+2. Run `npm test` and `npm run build`. If you touch extension code, build with `npm run package:extension` and `npm run package:firefox`.
+3. To verify capture and quick-add in Chromium, install the test browser with `npx playwright-core install chromium`, then run `npm run test:action-popup` and `npm run test:quick-save` against the built Chromium extension. Test Firefox-specific changes in a clean Firefox profile using the [extension guide](docs/EXTENSION.md).
+4. In the PR, describe the user-visible change and what you verified. Use synthetic URLs and labels in fixtures and screenshots.
+
+## Pautas y errores
 
 Mantén la compatibilidad con los respaldos existentes, las escrituras atómicas en IndexedDB y el aislamiento entre organizaciones. Añade pruebas cuando cambies importación, persistencia u operaciones de enlaces. Las cadenas importadas o provenientes de pestañas son datos: no deben interpretarse como HTML.
 

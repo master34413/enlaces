@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 export const PERSONAL = 'personal';
 export const backupFormat = 'enlaces';
 export const inboxId = (spaceId) => `inbox:${spaceId}`;
@@ -18,8 +19,11 @@ export function webUrl(value) {
 
 export const domain = (url) => new URL(url).hostname.replace(/^www\./, '');
 
+export function makeCollection(name, id = newId()) {
+  return { id, name, links: [], createdAt: new Date().toISOString() };
+}
 export function makeSpace(name, id = newId()) {
-  return { id, name, collections: [{ id: inboxId(id), name: 'Sin clasificar', links: [] }] };
+  return { id, name, collections: [makeCollection(tr("Sin clasificar"), inboxId(id))] };
 }
 
 export const emptyLibrary = () => ({ revision: 0, spaces: [makeSpace('Personal', PERSONAL)] });
