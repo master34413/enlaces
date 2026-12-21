@@ -82,6 +82,8 @@ try {
   assert.equal(quick.links.length,1);
   assert.equal(final.organizations[0].spaces[0].collections.find(col=>col.name==='Investigación').links.length,0);
   await screenshot('fixed-saved');
+  // Native action targets can keep the browser's OS locale despite the context override.
+  await evaluate("localStorage.setItem('organum-language','es')");
   await worker.evaluate(()=>chrome.storage.session.set({'capture:action-test':{url:'https://example.org/article',title:'Página ya guardada',createdAt:Date.now()}}));
   await call('Page.reload');
   await waitFor(`document.querySelector('#capture-duplicate') && !document.querySelector('#capture-duplicate').hidden && document.querySelector('#capture-submit')?.textContent==='Ver enlace guardado'`);
