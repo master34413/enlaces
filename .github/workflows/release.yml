@@ -24,6 +24,7 @@ jobs:
         with:
           name: organum-chromium
           path: release
-      - run: gh release create "$GITHUB_REF_NAME" "release/organum-extension-${GITHUB_REF_NAME#v}.zip" --verify-tag --draft --generate-notes
+      - run: cd release && sha256sum organum-extension-*.zip > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" "release/organum-extension-${GITHUB_REF_NAME#v}.zip" release/SHA256SUMS.txt --verify-tag --draft --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.18.0 — Quick save
+
+- Save the current page to a recent collection or search across spaces with Alt + Shift + O.
+- Choose a destination from the context menu or open the toolbar panel with Alt + Shift + S.
+- See the collection path in the gallery and save a first link with just its URL.
+- Improve keyboard selection and scrolling in large libraries.
+
 ## 1.16.5 — Firefox Add-ons
 
 This summary covers changes since the previous public GitHub release, v1.1.0.

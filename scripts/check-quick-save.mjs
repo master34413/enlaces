@@ -99,7 +99,12 @@ try {
 
   // Choosing a destination before saving uses that destination immediately.
   await page.setViewportSize({width:400,height:600});
-  await page.locator('#collection-trigger').click();await page.locator('#capture-search').fill('Investigación');await page.locator('[data-collection-choice]').click();
+  await page.locator('#collection-trigger').click();await page.locator('#capture-search').fill('Investigación');
+  await page.waitForFunction(query => {
+    const results = document.querySelectorAll('[data-collection-choice]');
+    return results.length === 1 && results[0].textContent.includes(query);
+  }, 'Investigación');
+  await page.locator('[data-collection-choice]').click();
   await page.locator('#capture-submit').click();
   await page.locator('#capture-success:not([hidden])').waitFor();
   state=await read();
@@ -119,6 +124,10 @@ try {
   await page.locator('[data-collection-choice]').first().waitFor();
   assert.equal(await page.locator('[data-collection-choice]').count(),60);
   await page.locator('#capture-search').fill('Colección 999');
+  await page.waitForFunction(query => {
+    const results = document.querySelectorAll('[data-collection-choice]');
+    return results.length === 1 && results[0].textContent.includes(query);
+  }, 'Colección 999');
   await page.locator('[data-collection-choice]').click();
   assert.match(await page.locator('#collection-name').textContent(),/999/);
   assert.deepEqual(errors,[]);
