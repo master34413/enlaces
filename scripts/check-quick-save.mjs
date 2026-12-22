@@ -99,7 +99,9 @@ try {
 
   // Choosing a destination before saving uses that destination immediately.
   await page.setViewportSize({width:400,height:600});
-  await page.locator('#collection-trigger').click();await page.locator('#capture-search').fill('Investigación');
+  await page.locator('#collection-trigger').click();
+  await page.locator('#capture-search:focus').waitFor();
+  await page.locator('#capture-search').fill('Investigación');
   await page.waitForFunction(query => {
     const results = document.querySelectorAll('[data-collection-choice]');
     return results.length === 1 && results[0].textContent.includes(query);
