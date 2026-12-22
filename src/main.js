@@ -1,7 +1,11 @@
+import {uiFragment} from './ui-fragment.js';
 import { validSpaceColor } from './space-colors.js';
 import { folderPalette } from './views.js';
 import { tr } from './i18n.js';
 import { extension } from './extension/platform.js';
+import { ensureCaptureInbox } from './organize-later.js';
+import { recordCollection } from './collection-access.js';
+import { setupShortcutSettings } from './shortcut-settings.js';
 import { showWelcome } from './welcome.js';
 import { renderDashboard, dashboardDirectory, setupDashboard } from './dashboard.js';
 import './dashboard.css';
@@ -64,6 +68,7 @@ import {
 } from './views.js';
 
 const app = document.querySelector('#app');
+setupShortcutSettings();
 setupDashboard(app, renderContent);
 setupMotion();
 setupPwa();
@@ -111,8 +116,8 @@ function confirmOpenLinks(collection, count, trigger) {
   formTrigger = trigger;
   dialog.className = 't-modal batch-open-dialog';
   const label = tr("Abrir {0}", quantity(count,tr("enlace")));
-  dialog.innerHTML = dialogFrame(label, collection.name,
-    `<p id="batch-explanation">${tr("Cada enlace se abrirá en una pestaña nueva en segundo plano. Seguirás en Organum.")}</p>`, label);
+  dialog.replaceChildren(uiFragment(dialogFrame(label, collection.name,
+    `<p id="batch-explanation">${tr("Cada enlace se abrirá en una pestaña nueva en segundo plano. Seguirás en Organum.")}</p>`, label)));
   dialog.setAttribute('aria-describedby','batch-explanation');
   const picker = dialog.querySelector('form');
   picker.querySelector('footer [data-action="close-dialog"]').autofocus = true;
@@ -179,7 +184,7 @@ const quickCapture = setupQuickCapture(app, {
     let reverse;
     const saved = await commit((current) => { reverse = quickLink(current, id, fields); });
     if (saved) {
-      const item = getLink(library, reverse.id, id);
+      const item = getLink(library, reverse.id, id); void recordCollection(library.id,id);
       if (item) void enrichLink(item.link, reverse);
     }
     if (saved) notify(tr("Enlace guardado en esta colección."), { kind: 'collection-command', change: reverse });
@@ -226,6 +231,8 @@ function navigate(hash) {
   else location.hash = hash;
 }
 
+let recordedRoute;
+
 function go(kind, id) {
   navigate(organizationRoute(library.id, kind, id));
 }
@@ -261,7 +268,7 @@ function render() {
   const previousMain = app.querySelector('#contenido');
   const previousScope = previousMain?.querySelector('.collection-detail')?.dataset.scope;
   const changed = updateScope();
-  app.innerHTML = shell(library, route, query, workspace.organizations);
+  app.replaceChildren(uiFragment(shell(library, route, query, workspace.organizations)));
   if ((route.kind === 'collection' && previousScope === `${library.id}/${route.id}`) || (route.kind==='later' && previousMain?.dataset.laterOrg===library.id) || (route.kind==='space' && !query.trim() && previousMain?.dataset.spaceScope===`${library.id}/${route.id}/${spaceView()}`)) {
     app.querySelector('#contenido').replaceWith(previousMain);
   }
@@ -282,18 +289,21 @@ function renderContentNow() {
   const main = document.querySelector('#contenido');
   main.querySelector('.library-filter')?.remove();
   if (route.kind === 'dashboard') renderDashboard(main, library, workspace.revision);
-  else if (['spaces','collections'].includes(route.kind)) main.innerHTML = dashboardDirectory(library,route.kind,limit);
+  else if (['spaces','collections'].includes(route.kind)) main.replaceChildren(uiFragment(dashboardDirectory(library,route.kind,limit)));
   else if (route.kind === 'later') organizer.render(main);
-  else if (route.kind === 'tags') main.innerHTML = tagsPage(library, query, tagFilter, limit);
+  else if (route.kind === 'tags') main.replaceChildren(uiFragment(tagsPage(library, query, tagFilter, limit)));
   else if (route.kind === 'collection' && findCollection(library, route.id)) renderCollectionDetail(main, library, findCollection(library, route.id), { limit, query, tagId: collectionTagFilter, view: preference('collection-view') });
-  else if (query.trim()) main.innerHTML = listPage(library, route, query, limit);
-  else if (route.kind === 'import') main.innerHTML = importPage();
+  else if (query.trim()) main.replaceChildren(uiFragment(listPage(library, route, query, limit)));
+  else if (route.kind === 'import') main.replaceChildren(uiFragment(importPage()));
   else if (route.kind === 'space') renderSpacePage(main, findSpace(library, route.id), collapsed, library.id, limit, library, spaceView(),rowPages.get(viewKey()));
-  else main.innerHTML = listPage(library, route, '', limit);
+  else main.replaceChildren(uiFragment(listPage(library, route, '', limit)));
   if (['tags', 'tag', 'untagged'].includes(route.kind)) {
-    main.querySelector('.heading')?.insertAdjacentHTML('afterend', `<label class="library-filter">${icon('search')}<input id="library-filter" type="search" aria-label="${tr("Filtrar esta vista")}" placeholder="${tr("Filtrar esta vista…")}" value="${html(query)}"></label>`);
+    main.querySelector('.heading')?.after(uiFragment(`<label class="library-filter">${icon('search')}<input id="library-filter" type="search" aria-label="${tr("Filtrar esta vista")}" placeholder="${tr("Filtrar esta vista…")}" value="${html(query)}"></label>`));
   }
   document.title = `${main.querySelector('h1').textContent} · ${library.name} · Organum`;
+  const accessKey = route.kind === 'collection' ? `${library.id}/${route.id}` : '';
+  if (accessKey && accessKey !== recordedRoute) void recordCollection(library.id,route.id,{saved:false});
+  recordedRoute = accessKey;
   collectionScroll.restore();
   quickCapture.restore();
   void hydratePreviews(main);
@@ -306,12 +316,11 @@ function notify(message, reverse = null) {
   clearTimeout(toastTimer);
   undo = reverse;
   announcer.textContent = message;
-  toast.innerHTML = `<span>${html(message)}</span>${reverse ? action(tr("Deshacer"), 'undo', { style: 'quiet', small: true }) : ''}<button type="button" class="icon-button" data-action="dismiss-toast" aria-label="${tr("Cerrar aviso")}">${icon('close')}</button>`;
+  toast.replaceChildren(uiFragment(`<span>${html(message)}</span>${reverse ? action(tr("Deshacer"), 'undo', { style: 'quiet', small: true }) : ''}<button type="button" class="icon-button" data-action="dismiss-toast" aria-label="${tr("Cerrar aviso")}">${icon('close')}</button>`));
   if (reverse?.change?.kind === 'quick-add' && previewAvailable()) {
     const item = getLink(library, reverse.change.id, reverse.change.collectionId);
     if (item && previewOrigin(item.link.url) && !previewInfo(item.link.url)) {
-      toast.querySelector('[data-action=undo]').insertAdjacentHTML('beforebegin',
-        action(tr("Completar información"), 'update-preview', {id:item.link.id,style:'quiet',small:true}));
+      toast.querySelector('[data-action=undo]').before(uiFragment(action(tr("Completar información"), 'update-preview', {id:item.link.id,style:'quiet',small:true})));
     }
   }
   showToast(toast);
@@ -321,7 +330,7 @@ function notify(message, reverse = null) {
 
 function scheduleToastDismissal() {
   clearTimeout(toastTimer);
-  if (toast.hidden || toast.matches(':hover, :focus-within')) return;
+  if (toast.hidden || undo || toast.matches(':hover, :focus-within')) return;
   toastTimer = setTimeout(() => hideToast(toast), toastDuration);
 }
 toast.addEventListener('pointerenter', () => clearTimeout(toastTimer));
@@ -381,7 +390,7 @@ function chooseOrganization(trigger) {
   form = null;
   formTrigger = trigger;
   dialog.className = 'organization-dialog t-modal';
-  dialog.innerHTML = organizationSwitcher(workspace.organizations, library.id);
+  dialog.replaceChildren(uiFragment(organizationSwitcher(workspace.organizations, library.id)));
   dialog.showModal();
 }
 
@@ -426,14 +435,14 @@ function showMenu(button, kind) {
   }
   menuTrigger = button;
   menu.dataset.collection = collection || '';
-  menu.innerHTML = entries[kind].map(([label, operation, image]) => action(label, operation, {
+  menu.replaceChildren(uiFragment(entries[kind].map(([label, operation, image]) => action(label, operation, {
     id, image, style: image === 'trash' ? 'quiet destructive' : 'quiet',
-  })).join('');
+  })).join('')));
   menu.setAttribute('role','menu');menu.querySelectorAll('button').forEach(button=>button.setAttribute('role','menuitem'));
   const swatch = menu.querySelector('[data-action="link-color"]');
   if (swatch) {
     const current = getLink(library, id, collection)?.link.backgroundColor || 'neutral';
-    swatch.insertAdjacentHTML('beforeend', `<span class="sample" data-tint="${html(current)}" aria-label="${html(colors[current])}"></span>${icon('chevron')}`);
+    swatch.append(uiFragment(`<span class="sample" data-tint="${html(current)}" aria-label="${html(colors[current])}"></span>${icon('chevron')}`));
   }
   button.setAttribute('aria-expanded', 'true');
   button.setAttribute('aria-controls', menu.id);
@@ -454,10 +463,10 @@ function positionActions(button) {
 
 function chooseBackground(id, context) {
   const current = getLink(library, id, context)?.link.backgroundColor || 'neutral';
-  menu.innerHTML = action(tr("Volver"), 'color-back', {id, image:'chevron', style:'quiet'}).replace('<button ', '<button role="menuitem" ') +
+  menu.replaceChildren(uiFragment(action(tr("Volver"), 'color-back', {id, image:'chevron', style:'quiet'}).replace('<button ', '<button role="menuitem" ') +
     Object.entries(colors).map(([key, label]) => `<button type="button" class="button quiet" role="menuitemradio" aria-checked="${key===current}" data-action="apply-background" data-id="${html(id)}" data-color="${key}">
       <span class="sample" data-tint="${key}"></span>${html(label)}${key===current ? icon('check') : ''}</button>`).join('') +
-    '<p role="alert" hidden></p>';
+    '<p role="alert" hidden></p>'));
   positionActions(menuTrigger);
   menu.querySelector('[aria-checked=true]')?.focus();
 }
@@ -501,11 +510,11 @@ function previewSelection(links, trigger) {
   form = null;
   formTrigger = trigger;
   dialog.className = 'preview-dialog t-modal';
-  dialog.innerHTML = dialogFrame(tr("Completar información"),
+  dialog.replaceChildren(uiFragment(dialogFrame(tr("Completar información"),
     tr("Organum consultará las páginas seleccionadas sin enviar cookies. Puedes guardar enlaces sin dar permiso."),
     `<div class="preview-choices"></div>
      <label class="preview-auto"><input type="checkbox" name="automatic"> ${tr("Consultar estos sitios al guardar nuevos enlaces")}</label>
-     <p role="status"></p>`, tr("Consultar sitios"));
+     <p role="status"></p>`, tr("Consultar sitios"))));
   const picker = dialog.querySelector('form');
   const output = picker.querySelector('[role=status]');
   const submit = picker.querySelector('[type=submit]');
@@ -523,8 +532,8 @@ function previewSelection(links, trigger) {
   function showPage() {
     cdn.clear();
     submit.textContent = tr("Consultar sitios");
-    choices.innerHTML = candidates.slice(offset, offset+20).map((link, i) =>
-      `<label><input type="checkbox" checked value="${offset+i}"><span>${html(link.title)}<small>${html(new URL(link.url).hostname)}</small></span></label>`).join('');
+    choices.replaceChildren(uiFragment(candidates.slice(offset, offset+20).map((link, i) =>
+      `<label><input type="checkbox" checked value="${offset+i}"><span>${html(link.title)}<small>${html(new URL(link.url).hostname)}</small></span></label>`).join('')));
     if (candidates.length > 20) {
       const next = document.createElement('button');
       next.type = 'button';
@@ -682,7 +691,8 @@ function openForm(kind, id, context, trigger) {
         textField(tr("Nombre de la organización"), 'name', { placeholder: tr("Proyectos"), autofocus: true }), tr("Crear organización"));
       break;
     case 'add-link':
-      contents = dialogFrame(tr("Añadir enlace"), library.name, linkFields(), tr("Guardar enlace"), { side: true });
+      contents = dialogFrame(tr("Añadir enlace"), library.name,
+        textField(tr('Enlace'), 'url', {placeholder:'https://example.com',autofocus:true}) + `<p>${tr('Se guardará en Organizar después.')}</p>`, tr("Guardar enlace"));
       break;
     case 'edit-link':
       contents = dialogFrame(tr("Editar enlace"), library.name, linkFields(), tr("Guardar cambios"), { side: true });
@@ -756,9 +766,9 @@ function openForm(kind, id, context, trigger) {
   }
   form = { kind, id, context };
   if (!dialog.contains(trigger)) formTrigger = trigger;
-  dialog.className = (['add-link', 'edit-link', 'move-link'].includes(kind) ? 'side ' : '') + 't-modal';
-  dialog.innerHTML = contents;
-  tagEditor = ['add-link', 'edit-link'].includes(kind) ? mountTagEditor(dialog.querySelector('#tag-editor'), library,
+  dialog.className = (['edit-link', 'move-link'].includes(kind) ? 'side ' : kind==='add-link'?'simple-add-dialog ':'') + 't-modal';
+  dialog.replaceChildren(uiFragment(contents));
+  tagEditor = kind === 'edit-link' ? mountTagEditor(dialog.querySelector('#tag-editor'), library,
     link || (route.kind === 'tag' ? { tagIds: [route.id] } : undefined)) : null;
   if (!dialog.open) dialog.showModal();
   else dialog.querySelector('[autofocus]')?.focus();
@@ -772,6 +782,14 @@ function destination(current, fields) {
 }
 
 function saveLink(current, fields, kind, id, context) {
+  if (kind === 'add-link') {
+    const url = quickUrl(fields.url);
+    if (!url) throw domainError(tr('Introduce una URL completa que empiece por https:// o http://.'));
+    const target = ensureCaptureInbox(current);
+    if (target.collection.links.some(link => new URL(link.url).href === new URL(url).href)) throw Object.assign(domainError(tr('Este enlace ya está en la colección.')), {existingCollection:target.collection.id});
+    const reverse = quickLink(current,target.collection.id,{url});
+    return {message:tr('Enlace guardado en {0}.',target.collection.name),showCollection:target.collection.id,addedLink:reverse.id,reverse:{kind:'collection-command',change:reverse}};
+  }
   if (kind === 'move-link') {
     if (text(fields.newSpace)) {
       const space = makeSpace(checkedName(fields.newSpace, current.spaces));
@@ -878,7 +896,7 @@ async function submitForm(event) {
   const fields = Object.fromEntries(new FormData(event.target));
   const submit = dialog.querySelector('[type=submit]');
   const error = dialog.querySelector('#form-error');
-  const nameInput = kind === 'create-org' ? event.target.elements.name : null;
+  const nameInput = kind === 'create-org' ? event.target.elements.name : kind === 'add-link' ? event.target.elements.url : null;
   nameInput?.removeAttribute('aria-invalid');
   nameInput?.removeAttribute('aria-describedby');
   error.hidden = true;
@@ -954,15 +972,18 @@ async function submitForm(event) {
     if (result.route) go(...result.route);
     if (result.showCollection) {
       const item = getLink(library,result.addedLink,result.showCollection);
-      if (item) void enrichLink(item.link);
+      if (item) void enrichLink(item.link, result.reverse?.change);
+      void recordCollection(library.id,result.showCollection);
       collapsed.delete(result.showCollection);
       renderContent();
     }
     notify(result.message, result.reverse);
+    if (result.addedLink) toast.querySelector('span').after(uiFragment(action(tr('Ver enlace'), 'view-saved-collection', {id:result.showCollection,style:'quiet',small:true})));
     if (result.reopenPosition) openForm('position-collection',result.reopenPosition);
   } catch (errorThrown) {
     error.textContent = errorThrown.display ? errorThrown.message : tr("No se guardaron los cambios. Vuelve a intentarlo.");
     error.hidden = false;
+    if (errorThrown.existingCollection) { const link = document.createElement('a'); link.href = organizationRoute(library.id,'collection',errorThrown.existingCollection); link.textContent = tr('Ver enlace guardado'); link.addEventListener('click',()=>dialog.close()); error.append(' ',link); }
     if (nameInput && errorThrown.display) {
       nameInput.setAttribute('aria-invalid', 'true');
       nameInput.setAttribute('aria-describedby', error.id);
@@ -1086,7 +1107,7 @@ function syncCollapsedCards(instant = false) {
     // Bodies omitted during a full render while folded are initialized only on
     // first expansion. Existing rows, favicons and draft inputs stay connected.
     if (!closing && !body.firstElementChild) {
-      body.innerHTML = card.closest('.space-rows') ? rowBody(current.collection,library,!!card.closest('.space-header')) : collectionCardBody(library, current.collection);
+      body.replaceChildren(uiFragment(card.closest('.space-rows') ? rowBody(current.collection,library,!!card.closest('.space-header')) : collectionCardBody(library, current.collection)));
       initialized = true;
     }
     card.classList.toggle('collapsed', closing);
@@ -1102,7 +1123,7 @@ function syncCollapsedCards(instant = false) {
     const space = findSpace(library, toggleAll.dataset.id);
     const collections = space.collections.filter(item => !isLater(item) && (item.id !== inboxId(space.id) || item.links.length));
     const allCollapsed = collections.length > 0 && collections.every(item => collapsed.has(item.id));
-    toggleAll.innerHTML = icon(allCollapsed ? 'expand' : 'collapse') + (allCollapsed ? tr("Expandir todo") : tr("Contraer todo"));
+    toggleAll.replaceChildren(uiFragment(icon(allCollapsed ? 'expand' : 'collapse') + (allCollapsed ? tr("Expandir todo") : tr("Contraer todo"))));
   }
   collectionScroll.restore();
   if (initialized && !app.querySelector('.quick-capture')) quickCapture.restore();
@@ -1164,6 +1185,7 @@ document.addEventListener('click', async (event) => {
   try {
     switch (operation) {
       case 'close-dialog': if (!committing) dialog.close(); break;
+      case 'view-saved-collection': go('collection',id); break;
       case 'dismiss-toast':
         clearTimeout(toastTimer);
         hideToast(toast);
@@ -1292,7 +1314,7 @@ document.addEventListener('input', (event) => {
     const source = kind === 'space' ? library.spaces : findSpace(library, dialog.querySelector('[name=space]').value)?.collections || [];
     const selected = select.value;
     const needle = event.target.value.toLocaleLowerCase('es');
-    select.innerHTML = source.filter((entry) => entry.id === selected || entry.name.toLocaleLowerCase('es').includes(needle)).map((entry) => `<option value="${html(entry.id)}"${entry.id === selected ? ' selected' : ''}>${html(entry.name)}</option>`).join('');
+    select.replaceChildren(uiFragment(source.filter((entry) => entry.id === selected || entry.name.toLocaleLowerCase('es').includes(needle)).map((entry) => `<option value="${html(entry.id)}"${entry.id === selected ? ' selected' : ''}>${html(entry.name)}</option>`).join('')));
     return;
   }
   if (event.target.id !== 'library-filter' || !ready) return;
@@ -1323,7 +1345,7 @@ document.addEventListener('change', (event) => {
   const space = findSpace(library, event.target.value);
   const destinationSearch = dialog.querySelector('[data-destination-search=collection]');
   if (destinationSearch) destinationSearch.value = '';
-  if (collection && space) collection.innerHTML = collectionOptions(space, inboxId(space.id));
+  if (collection && space) collection.replaceChildren(uiFragment(collectionOptions(space, inboxId(space.id))));
 });
 
 document.addEventListener('keydown', (event) => {
@@ -1368,7 +1390,7 @@ channel?.addEventListener('message', async () => {
   }
 });
 
-app.innerHTML = `<main id="contenido"><p class="loading">${tr("Abriendo la biblioteca…")}</p></main>`;
+app.replaceChildren(uiFragment(`<main id="contenido"><p class="loading">${tr("Abriendo la biblioteca…")}</p></main>`));
 try {
   workspace = await readLibrary();
   await refreshPreviewCatalog();
@@ -1383,9 +1405,9 @@ try {
     });
   }
 } catch {
-  app.innerHTML = `<main id="contenido">${empty(tr("No se pudo abrir la biblioteca"),
+  app.replaceChildren(uiFragment(`<main id="contenido">${empty(tr("No se pudo abrir la biblioteca"),
     tr("Abre la app en un navegador que permita el almacenamiento local y vuelve a cargar la página."),
-    `<a class="button primary" href="/">${tr("Volver a cargar")}</a>`)}</main>`;
+    `<a class="button primary" href="/">${tr("Volver a cargar")}</a>`)}</main>`));
 }
 
 let dashboardDay = new Date().toDateString();

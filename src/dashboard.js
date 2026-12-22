@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr, locale } from './i18n.js';
 import { dashboardData, activityBuckets, localDay } from './dashboard-data.js';
 import { organizationRoute } from './organizations.js';
@@ -53,7 +54,7 @@ export function setupDashboard(app,render){
 export function renderDashboard(main,org,revision){
   const root=main.querySelector('[data-dashboard-org]');
   const recent=root?.dataset.dashboardOrg===org.id && root.dataset.dashboardRevision===String(revision) ? root.querySelector('.dash-recent') : null;
-  const template=document.createElement('template');template.innerHTML=dashboardPage(org,revision);
+  const template=document.createElement('template');template.content.replaceChildren(uiFragment(dashboardPage(org,revision)));
   if(recent)template.content.querySelector('.dash-recent')?.replaceWith(recent);
   main.replaceChildren(template.content);
 }

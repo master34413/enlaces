@@ -137,7 +137,7 @@
 }
 :root[data-theme=light] .collections:not(.space-rows) .collection-card[data-color=neutral] {
   background:color-mix(in srgb,var(--surface) 95%,#65789e);
-  border-color:transparent;
+  border-color:var(--line);
 }
 [data-theme=light] .shell .button[data-action=create-collection] {--face:#1c1f28}
 [data-theme=slate] .shell .button.quiet:is([data-action=quick-open],[data-action=add-link]) {--face:#343842}

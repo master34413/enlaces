@@ -1,38 +1,94 @@
 import { tr, setBackgroundLanguage } from '../i18n.js';
 import { extension as api, gecko } from './platform.js';
-import { inlineIcon } from '../local-icons.js';
+import {readLibrary} from '../storage.js';
+import {isLater} from '../organize-later.js';
+import {webUrl} from '../library.js';
+import {openPageCapture} from './overlay-background.js';
+api.commands.onCommand.addListener((command,tab)=>{
+  if(command==='open-collections')void languageReady.then(()=>openPageCapture(tab)).catch(()=>{});
+});
+api.runtime.onMessage.addListener((message,sender,respond)=>{
+  if(message?.type!=='organum:open-collections')return;
+  const page=sender.url?.split(/[?#]/)[0];
+  if(sender.id!==api.runtime.id||!['index.html','popup.html'].some(path=>page===api.runtime.getURL(path))){respond({ok:false});return;}
+  languageReady.then(async()=>{
+    const tab=message.sourceTabId?await api.tabs.get(message.sourceTabId):sender.tab;
+    await openPageCapture(tab);
+  }).then(()=>respond({ok:true}),()=>respond({ok:false}));return true;
+});
 const menuId = 'enlaces-save';
 const languageKey = 'organum-language';
 const languageReady = api.storage.local.get(languageKey).then(data => setBackgroundLanguage(data[languageKey])).catch(()=>{});
-api.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes[languageKey]) return;
-  setBackgroundLanguage(changes[languageKey].newValue);
-  api.contextMenus.update(menuId, { title: tr('Guardar en Organum') });
-});
-api.runtime.onInstalled.addListener(async () => {
-  await languageReady;
-  if (gecko) await api.contextMenus.removeAll();
-  else await new Promise(resolve => api.contextMenus.removeAll(resolve));
-  api.contextMenus.create({ id: menuId, title: tr("Guardar en Organum"), contexts: ['page', 'link'], documentUrlPatterns: ['http://*/*', 'https://*/*'] });
-});
-api.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== menuId) return;
-  const url = info.linkUrl || info.pageUrl || tab?.url || '';
-  const favIconUrl = gecko && !tab?.incognito && url === tab?.url ? inlineIcon(tab.favIconUrl) : '';
-  void openCapture({ url, title: info.linkUrl ? '' : tab?.title || '', windowId: tab?.windowId, favIconUrl }).catch(() => {
-    void api.tabs.create({ url: api.runtime.getURL('popup.html?capture=expired') });
-  });
-});
-async function openCapture(page) {
-  const id = `capture:${crypto.randomUUID()}`;
-  const records = await api.storage.session.get(null);
-  const expired = Object.entries(records).filter(([key, value]) => key.startsWith('capture:') && Date.now() - (value?.createdAt || 0) > 3600000).map(([key]) => key);
-  if (expired.length) await api.storage.session.remove(expired);
-  await api.storage.session.set({ [id]: { ...page, createdAt: Date.now() } });
-  const url = api.runtime.getURL(`popup.html?capture=${encodeURIComponent(id)}`);
-  try { await api.windows.create({ url, type: 'popup', width: 432, height: 680 }); }
-  catch { await api.tabs.create({ url, windowId: page.windowId }); }
+const recentKey='organum:recent-saves', activeKey='organum:active-organization';
+const contexts=['page','link'], patterns=['http://*/*','https://*/*'];
+const destinations=new Map();
+let refresh=Promise.resolve(),lastMenu;
+function rebuild(){
+  refresh=refresh.then(async()=>{
+    await languageReady;
+    const values=await api.storage.local.get([recentKey,activeKey]);
+    const records=values[recentKey]||[];
+    const privateEnabled=await api.extension?.isAllowedIncognitoAccess?.().catch(()=>true) ?? true;
+    const next=new Map();
+    if(!privateEnabled && records.length){
+      const workspace=await readLibrary();
+      const org=workspace.organizations.find(o=>o.id===values[activeKey])||workspace.organizations[0];
+      for(const record of records){
+        if(record.orgId!==org?.id)continue;
+        const space=org.spaces.find(s=>s.collections.some(c=>c.id===record.id));
+        const collection=space?.collections.find(c=>c.id===record.id);
+        if(!collection||isLater(collection))continue;
+        const id=JSON.stringify([org.id,space.id,collection.id]);
+        next.set(id,{title:collection.name+' · '+space.name,orgId:org.id,spaceId:space.id,id:collection.id});
+        if(next.size===3)break;
+      }
+    }
+    const signature=JSON.stringify([values[languageKey],...next]);
+    if(lastMenu===signature)return;
+    if(gecko)await api.contextMenus.removeAll();
+    else await new Promise(resolve=>api.contextMenus.removeAll(resolve));
+    destinations.clear();
+    const add=item=>api.contextMenus.create({contexts,documentUrlPatterns:patterns,parentId:menuId,...item});
+    api.contextMenus.create({id:menuId,title:tr('Guardar en Organum'),contexts,documentUrlPatterns:patterns});
+    add({id:'later',title:tr('Organizar después')});
+    if(next.size)add({id:'recent-start',type:'separator'});
+    for(const [id,item] of next){
+      destinations.set(id,item);
+      add({id,title:item.title.replaceAll('%s','％s')});
+    }
+    add({id:'more-start',type:'separator'});
+    add({id:'choose',title:tr('Elegir otra colección…')});
+    lastMenu=signature;
+  }).catch(error=>console.warn('Organum menu',error.message));
 }
+api.storage.onChanged.addListener((changes,area)=>{
+  if(area!=='local')return;
+  if(changes[languageKey])setBackgroundLanguage(changes[languageKey].newValue);
+  if([languageKey,recentKey,activeKey].some(key=>changes[key]))rebuild();
+});
+api.runtime.onInstalled.addListener(rebuild);
+api.runtime.onStartup.addListener(rebuild);
+const libraryChanges=new BroadcastChannel('enlaces-library');
+libraryChanges.onmessage=rebuild;
+rebuild();
+api.contextMenus.onClicked.addListener((info,tab)=>{
+  const url=info.linkUrl||info.pageUrl||tab?.url;
+  if(!tab||!webUrl(url))return;
+  void languageReady.then(async()=>{
+    const key=info.menuItemId;
+    let destination;
+    if(key==='later'){
+      const active=(await api.storage.local.get(activeKey))[activeKey];
+      destination={orgId:active||(await readLibrary()).organizations[0].id,quickSave:true};
+    }else if(key!=='choose'&&!tab.incognito){
+      await refresh;
+      destination=destinations.get(key);
+      const active=(await api.storage.local.get(activeKey))[activeKey];
+      if(active && active!==destination?.orgId)destination=undefined;
+    }
+    await openPageCapture(tab,{url,linkUrl:info.linkUrl,destination});
+  }).catch(()=>void api.tabs.create({url:api.runtime.getURL('popup.html?capture=expired')}));
+});
 import './preview-worker.js';
 import { captureRequest, commitCaptureRequest, cleanCaptureRequests } from '../storage.js';
 import { captureBatch, validateBatchCommand } from './batch-capture.js';

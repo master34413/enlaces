@@ -22,8 +22,11 @@ jobs:
       - run: npm run package:extension
       - run: npm run package:firefox
       - run: npx --no-install playwright-core install --with-deps chromium
+      - run: node scripts/check-ui-fragment.mjs
       - run: npm run test:action-popup
       - run: npm run test:quick-save
+      - run: npm run test:v49
+      - run: npm run test:overlay
       - uses: actions/upload-artifact@v4
         with:
           name: organum-chromium

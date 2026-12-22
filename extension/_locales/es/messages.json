@@ -1,6 +1,17 @@
 {
-  "appName": {"message":"Organum — Nueva pestaña y enlaces"},
-  "appDescription": {"message":"Guarda las pestañas abiertas como enlaces, agrúpalos en colecciones y encuéntralos en cada pestaña nueva."},
-  "saveTitle": {"message":"Guardar en Organum"},
-  "saveCommand": {"message":"Guardar la página actual en Organum"}
+  "appName": {
+    "message": "Organum — Nueva pestaña y enlaces"
+  },
+  "appDescription": {
+    "message": "Guarda las pestañas abiertas como enlaces, agrúpalos en colecciones y encuéntralos en cada pestaña nueva."
+  },
+  "saveTitle": {
+    "message": "Guardar en Organum"
+  },
+  "saveCommand": {
+    "message": "Guardar la página actual en Organum"
+  },
+  "openCollectionsCommand": {
+    "message": "Guardar página actual en una colección"
+  }
 }

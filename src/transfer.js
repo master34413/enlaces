@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr, locale } from './i18n.js';
 import { html as h } from './views.js';
 import { icon } from './icons.js';
@@ -21,9 +22,9 @@ export function transfer({workspace,active,file,context,updated,navigate}){
   let tree,bulk,plan,level='organization',mode=exporting?'current':'all',busy=false,stage,filter='',page=0;
   const ids=[active],names=[];
   const render=(title,content,actions='')=>{
-    panel.innerHTML=`<header>${icon(exporting?'download':'upload')}<h2 id="transfer-title" tabindex="-1">${h(title)}</h2>${busy?'':button('close',tr("Cerrar"))}</header>
+    panel.replaceChildren(uiFragment(`<header>${icon(exporting?'download':'upload')}<h2 id="transfer-title" tabindex="-1">${h(title)}</h2>${busy?'':button('close',tr("Cerrar"))}</header>
       <section>${content}<p class="error" role="alert" hidden></p></section>
-      ${actions?'<footer>'+actions+'</footer>':''}`;
+      ${actions?'<footer>'+actions+'</footer>':''}`));
     if(!panel.open)panel.showModal();
     panel.querySelector('h2').focus();
   };
@@ -67,11 +68,11 @@ export function transfer({workspace,active,file,context,updated,navigate}){
       if(needle||expanded.has(n.key))n.children?.forEach(c=>visit(c,[...path,n.name]));
     }
     tree.forEach(n=>visit(n,[]));
-    target.innerHTML=visible.slice(page*80,page*80+80).map(({n,path})=>{
+    target.replaceChildren(uiFragment(visible.slice(page*80,page*80+80).map(({n,path})=>{
       const children=leaves(n),num=children.filter(c=>selected.has(c.key)).length;
       const fold=n.children?.length&&!needle?`<button data-fold="${n.key}" aria-expanded="${expanded.has(n.key)}" aria-label="${tr("Desplegar {0}", h(n.name))}">${icon(expanded.has(n.key)?'down':'chevron')}</button>`:'';
       return `<div style="padding-inline-start:${needle?0:path.length*15}px">${fold}<label><input type="checkbox" data-node="${n.key}" ${num===children.length?'checked':num?'data-mixed':''}>${icon(['layers','folderOpen','folder'][path.length])}<span>${h(needle?[...path,n.name].join(' / '):n.name)}</span><small>${children.reduce((a,b)=>a+(b.count||0),0)}</small></label></div>`;
-    }).join('')+(visible.length?'':note(tr("No hay coincidencias.")))+(page?button('prev',tr("Anterior")):'')+(visible.length>(page+1)*80?button('more',tr("Siguiente")):'');
+    }).join('')+(visible.length?'':note(tr("No hay coincidencias.")))+(page?button('prev',tr("Anterior")):'')+(visible.length>(page+1)*80?button('more',tr("Siguiente")):'')));
     target.querySelectorAll('[data-mixed]').forEach(el=>el.indeterminate=true);
   }
   function destination(){

@@ -302,3 +302,13 @@
 @media(max-width:350px) { .batch-picker-header h2 { padding-inline-end:0; } }
 
 .capture-page-mark:has(img) svg { display:none; }
+
+#capture-form:not([data-capture-mode=window]) .capture-shortcuts {display:flex;align-items:center;justify-content:space-between;gap:4px}
+#capture-form:not([data-capture-mode=window]) :is(.capture-shortcuts small,#destination-path){display:none}
+.capture-context label:has(#space-mark){position:relative}
+#space-mark{position:absolute;bottom:11px;left:10px;pointer-events:none;display:flex}
+#space-mark svg{width:16px;height:16px}
+#capture-form select[name=space]{padding-inline-start:32px}
+#capture-form .capture-page h2{-webkit-line-clamp:1}
+#capture-form[data-duplicate] .capture-page{display:none}
+#capture-form:not([data-capture-mode=window]) .capture-footer{gap:3px}

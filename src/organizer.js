@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr, locale } from './i18n.js';
 import { captureInbox, isLater, movePending } from './organize-later.js';
 import { domain, findCollection, matches } from './library.js';
@@ -25,11 +26,11 @@ export function setupOrganizer(app, {getWorkspace,getLibrary,commit,notify}) {
     const all=filtered();page=Math.max(0,Math.min(page,Math.ceil(all.length/10)-1));rendered=all.slice(page*10,page*10+10);
     let root=main.querySelector('.organizer');
     if(!root){
-      main.innerHTML=`<section class="organizer" aria-labelledby="organizer-heading"><header class="organizer-heading"><div><h1 id="organizer-heading" tabindex="-1">${tr("Organizar después")}</h1><p data-org-count></p></div></header>
+      main.replaceChildren(uiFragment(`<section class="organizer" aria-labelledby="organizer-heading"><header class="organizer-heading"><div><h1 id="organizer-heading" tabindex="-1">${tr("Organizar después")}</h1><p data-org-count></p></div></header>
         <div class="organizer-tools"><label>${icon('search')}<input data-org-query type="search" placeholder="${tr("Buscar por título o dominio…")}" aria-label="${tr("Buscar en Organizar después")}"></label><label class="organizer-sort"><span class="sr-only">${tr("Orden de pendientes")}</span>${icon('sort')}<select data-org-order><option value="newest">${tr("Más recientes primero")}</option><option value="oldest">${tr("Más antiguos primero")}</option><option value="title">${tr("Título A–Z")}</option><option value="domain">${tr("Dominio")}</option></select></label></div>
         <div class="organizer-selection" role="group" aria-label="${tr("Seleccionar pendientes")}"><label><input type="checkbox" data-org-page><span data-org-selection-label></span></label><div class="organizer-selection-actions"></div></div>
         <div class="organizer-rows" role="list" aria-label="${tr("Enlaces pendientes")}"></div><div class="organizer-empty" hidden></div>
-        <footer class="organizer-pagination"><p></p><div></div></footer><p class="sr-only" data-org-status role="status"></p></section>`;
+        <footer class="organizer-pagination"><p></p><div></div></footer><p class="sr-only" data-org-status role="status"></p></section>`));
       root=main.querySelector('.organizer');main.dataset.laterOrg=orgId;
     }
     root.dataset.count=records.length;
@@ -43,9 +44,9 @@ export function setupOrganizer(app, {getWorkspace,getLibrary,commit,notify}) {
     root.querySelector('[data-org-selection-label]').textContent=selected.size?tr("{0} seleccionados{1}", selected.size, selected.size>checked?` ${tr("· {0} en otras páginas", selected.size-checked)}`:''):all.length>10?tr("Seleccionar esta página"):tr("Seleccionar todos");
     const actions=root.querySelector('.organizer-selection-actions');
     actions.closest('.organizer-selection').classList.toggle('has-selection',selected.size>0);
-    actions.innerHTML=selected.size?`${button(tr("Ver selección"),'review')}${button(tr("Limpiar selección"),'clear')}${button(tr("Mover {0} {1}", selected.size, selected.size===1?tr("enlace"):tr("enlaces")),'move-selected')}`:'';
+    actions.replaceChildren(uiFragment(selected.size?`${button(tr("Ver selección"),'review')}${button(tr("Limpiar selección"),'clear')}${button(tr("Mover {0} {1}", selected.size, selected.size===1?tr("enlace"):tr("enlaces")),'move-selected')}`:''));
     // A single explicit opt-in selects filtered results beyond this page.
-    if(rendered.length&&checked===rendered.length&&selected.size<all.length)actions.insertAdjacentHTML('afterbegin',button(tr("Seleccionar los {0} resultados", all.length),'select-all'));
+    if(rendered.length&&checked===rendered.length&&selected.size<all.length)actions.prepend(uiFragment(button(tr("Seleccionar los {0} resultados", all.length),'select-all')));
     actions.querySelector('[data-org-action="move-selected"]')?.classList.add('primary');
     const container=root.querySelector('.organizer-rows');
     const old=new Map([...container.children].map(row=>[row.dataset.pendingId,row]));let cursor=container.firstElementChild;
@@ -58,7 +59,7 @@ export function setupOrganizer(app, {getWorkspace,getLibrary,commit,notify}) {
       if(!row||row.dataset.signature!==signature){
         row=document.createElement('div');row.className='organizer-row';if(link.backgroundColor)row.dataset.tint=link.backgroundColor;row.role='listitem';row.dataset.pendingId=link.id;row.dataset.signature=signature;
         const date=Number.isFinite(Date.parse(link.createdAt))?new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(new Date(link.createdAt)):tr("Sin fecha");
-        row.innerHTML=`<label class="organizer-row-check"><input type="checkbox" data-org-select="${html(link.id)}" aria-label="${tr("Seleccionar {0}", html(link.title))}"></label>${siteIcon(link)}<div class="organizer-link-copy"><a href="${html(link.url)}" target="_blank" rel="noopener noreferrer">${html(link.title)}</a><div class="organizer-meta"><small>${html(domain(link.url))}</small>${tags}</div></div><time title="${html(date)}">${html(date)}</time>${records.length===1?button(tr("Mover a colección…"),'move-one',`data-link="${html(link.id)}"`):''}${iconButton(tr("Opciones de {0}", link.title),'link-menu',link.id,'more',`data-collection="${html(collectionId)}" aria-haspopup="menu"`)}`;
+        row.replaceChildren(uiFragment(`<label class="organizer-row-check"><input type="checkbox" data-org-select="${html(link.id)}" aria-label="${tr("Seleccionar {0}", html(link.title))}"></label>${siteIcon(link)}<div class="organizer-link-copy"><a href="${html(link.url)}" target="_blank" rel="noopener noreferrer">${html(link.title)}</a><div class="organizer-meta"><small>${html(domain(link.url))}</small>${tags}</div></div><time title="${html(date)}">${html(date)}</time>${records.length===1?button(tr("Mover a colección…"),'move-one',`data-link="${html(link.id)}"`):''}${iconButton(tr("Opciones de {0}", link.title),'link-menu',link.id,'more',`data-collection="${html(collectionId)}" aria-haspopup="menu"`)}`));
       }
       row.querySelector('.organizer-row-check').hidden=records.length===1;
       row.querySelector('[data-org-select]').checked=selected.has(link.id);row.classList.toggle('selected',selected.has(link.id));
@@ -72,10 +73,10 @@ export function setupOrganizer(app, {getWorkspace,getLibrary,commit,notify}) {
     }
     for(const row of old.values())row.remove();
     const empty=root.querySelector('.organizer-empty');empty.hidden=Boolean(all.length);
-    empty.innerHTML=records.length?`<h2>${tr("No hay enlaces que coincidan")}</h2><p>${tr("Prueba otro título o dominio.")}</p>${button(tr("Limpiar búsqueda"),'reset-search')}`:`${icon('inbox')}<h2>${tr("Todo organizado")}</h2><p>${tr("Los enlaces que guardes sin elegir una colección aparecerán aquí.")}</p><a class="button" href="${organizationRoute(orgId)}">${tr("Ver todos los enlaces")}</a>`;
+    empty.replaceChildren(uiFragment(records.length?`<h2>${tr("No hay enlaces que coincidan")}</h2><p>${tr("Prueba otro título o dominio.")}</p>${button(tr("Limpiar búsqueda"),'reset-search')}`:`${icon('inbox')}<h2>${tr("Todo organizado")}</h2><p>${tr("Los enlaces que guardes sin elegir una colección aparecerán aquí.")}</p><a class="button" href="${organizationRoute(orgId)}">${tr("Ver todos los enlaces")}</a>`));
     const footer=root.querySelector('.organizer-pagination');footer.hidden=all.length<=10;
     footer.querySelector('p').textContent=all.length?tr("{0}–{1} de {2}{3} · Página {4} de {5}", page*10+1, page*10+rendered.length, all.length, query?` ${tr("resultados")}`:'', page+1, Math.ceil(all.length/10)):'';
-    footer.querySelector('div').innerHTML=all.length>10?`${button(tr("Anterior"),'prev',page===0?'disabled':'')}${button(tr("Siguiente"),'next',(page+1)*10>=all.length?'disabled':'')}`:'';
+    footer.querySelector('div').replaceChildren(uiFragment(all.length>10?`${button(tr("Anterior"),'prev',page===0?'disabled':'')}${button(tr("Siguiente"),'next',(page+1)*10>=all.length?'disabled':'')}`:''));
     // Selection updates replace only toolbar controls; preserve keyboard focus by role.
     return root;
   }
@@ -105,13 +106,13 @@ export function setupOrganizer(app, {getWorkspace,getLibrary,commit,notify}) {
     const catalog=new Map(links().map(link=>[link.id,link]));
     if(!ids.length||ids.some(id=>!catalog.has(id))){notify(tr("La selección cambió. Revisa los pendientes."));redraw();return;}
     const org=getLibrary();
-    dialog.innerHTML=`<header><div><h2 id="organizer-title">${tr("Mover {0}", ids.length===1?tr("enlace"):ids.length+` ${tr("enlaces")}`)}</h2><p>${tr("Desde {0} / Organizar después", html(org.name))}</p></div><button type="button" class="icon-button" data-move-close aria-label="${tr("Cerrar")}">${icon('close')}</button></header>
+    dialog.replaceChildren(uiFragment(`<header><div><h2 id="organizer-title">${tr("Mover {0}", ids.length===1?tr("enlace"):ids.length+` ${tr("enlaces")}`)}</h2><p>${tr("Desde {0} / Organizar después", html(org.name))}</p></div><button type="button" class="icon-button" data-move-close aria-label="${tr("Cerrar")}">${icon('close')}</button></header>
       <details ${review?'open':''}><summary>${ids.length===1?html(catalog.get(ids[0]).title):tr("Ver selección · {0} enlaces", ids.length)}</summary><ul class="organizer-review">${ids.map(id=>`<li>${html(catalog.get(id).title)}</li>`).join('')}</ul></details>
       <form class="organizer-move-form"><label class="field">${tr("Organización")}<select name="organization">${getWorkspace().organizations.map(o=>`<option value="${html(o.id)}" ${o.id===modalOrg?'selected':''}>${html(o.name)}</option>`).join('')}</select></label>
       <label class="field">${tr("Espacio")}<select name="space"></select></label><label class="field">${tr("Colección")}<input name="search" type="search" placeholder="${tr("Buscar colección…")}" autocomplete="off"></label>
       <div class="organizer-destinations" role="group" aria-label="${tr("Colecciones de destino")}"></div><button type="button" class="button small" data-move-more hidden>${tr("Mostrar más colecciones")}</button>
       <p class="organizer-move-note">${tr("Saldrán de Organizar después. Se conservarán título, etiquetas y enlace.")}</p><p class="error" role="alert" data-move-error hidden></p><a class="button" data-move-existing hidden target="_blank" rel="noopener noreferrer">${tr("Abrir colección de destino ↗")}</a>
-      <footer><button type="button" class="button" data-move-close>${tr("Cancelar")}</button><button class="button primary" type="submit" disabled>${tr("Mover {0}", ids.length===1?tr("enlace"):ids.length+` ${tr("enlaces")}`)}</button></footer></form>`;
+      <footer><button type="button" class="button" data-move-close>${tr("Cancelar")}</button><button class="button primary" type="submit" disabled>${tr("Mover {0}", ids.length===1?tr("enlace"):ids.length+` ${tr("enlaces")}`)}</button></footer></form>`));
     refreshSpaces();dialog.showModal();dialog.querySelector('select').focus();
   }
   function refreshSpaces(){
@@ -124,7 +125,7 @@ export function setupOrganizer(app, {getWorkspace,getLibrary,commit,notify}) {
     const candidates=(space?.collections||[]).filter(col=>!isLater(col)&&matches(needle,col.name));
     dialog.querySelector('[data-move-error]').hidden=true;dialog.querySelector('[data-move-existing]').hidden=true;
     const container=dialog.querySelector('.organizer-destinations');
-    container.innerHTML=candidates.slice(0,resultLimit).map(col=>`<label class="organizer-destination"><input type="radio" name="destination" value="${html(col.id)}" required>${icon('collection')}<span><strong>${html(col.name)}</strong><small>${html(org.name)} / ${html(space.name)} / ${html(col.name)}</small></span></label>`).join('') || `<p>${tr("No hay colecciones con ese nombre en este espacio. Elige otro espacio o cambia la búsqueda.")}</p>`;
+    container.replaceChildren(uiFragment(candidates.slice(0,resultLimit).map(col=>`<label class="organizer-destination"><input type="radio" name="destination" value="${html(col.id)}" required>${icon('collection')}<span><strong>${html(col.name)}</strong><small>${html(org.name)} / ${html(space.name)} / ${html(col.name)}</small></span></label>`).join('') || `<p>${tr("No hay colecciones con ese nombre en este espacio. Elige otro espacio o cambia la búsqueda.")}</p>`));
     dialog.querySelector('[type=submit]').disabled=true;dialog.querySelector('[data-move-more]').hidden=candidates.length<=resultLimit;
     const pinned=getLibrary().pinnedLinkIds||[];
     dialog.querySelector('.organizer-move-note').textContent=modalOrg!==dialogSource&&modalIds.some(id=>pinned.includes(id))?tr("Se conservarán los enlaces y sus etiquetas. Los accesos anclados se retirarán de la organización de origen."):tr("Saldrán de Organizar después. Se conservarán título, etiquetas y enlace.");

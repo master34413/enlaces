@@ -38,3 +38,5 @@ Las imágenes y descripciones se guardan en IndexedDB separado de los enlaces. L
 Los respaldos JSON contienen los datos de la biblioteca en texto legible; compártelos únicamente si deseas compartir su contenido. Los archivos de respaldo no forman parte del código fuente público.
 
 La extensión funciona sin servidor local. GitHub aloja el código y paquetes de distribución; no aloja tus enlaces.
+
+El atajo para guardar en una colección usa `activeTab` y `scripting` para mostrar el selector solamente cuando lo invocas. El proceso de fondo mantiene una sesión temporal vinculada a la pestaña y al frame autorizado, con la URL y título del momento de captura. El selector no envía el catálogo a la página web. Las sesiones expiran tras 15 minutos y se retiran al cerrar el selector o la pestaña. Las referencias de colecciones recientes no se registran desde la navegación privada. No se captura una imagen de pantalla para este selector.
