@@ -17,6 +17,7 @@
 <p align="center">
   <a href="https://github.com/master34413/organum/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/master34413/organum/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/master34413/organum/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/master34413/organum"></a>
+  <a href="https://github.com/master34413/organum/releases"><img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/master34413/organum/total"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555"></a>
 </p>
 
@@ -41,6 +42,25 @@ Press **Alt + Shift + O** on a web page, type part of a collection name and sele
 
 
 ## What you can do
+
+<details>
+<summary>Move links from Organize later to a collection</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/move.png">
+  <img src="media/move.gif" width="100%" alt="Move links from Organize later to a collection">
+</picture>
+</details>
+
+<details>
+<summary>Find a collection with Ctrl + K and open its gallery</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/find.png">
+  <img src="media/find.gif" width="100%" alt="Find a collection with Ctrl + K and open its gallery">
+</picture>
+</details>
+
 
 - Save the current page or select tabs to save together without closing them.
 - Save to **Organize later** and move links to a collection when you have time.

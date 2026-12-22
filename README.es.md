@@ -27,6 +27,25 @@ Pulsa **Alt + Mayús + O** sobre una página, busca la colección, elígela y co
 
 ## Organiza tu biblioteca
 
+<details>
+<summary>Mover enlaces de Organizar después a una colección</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/move.png">
+  <img src="media/move.gif" width="100%" alt="Mover enlaces de Organizar después a una colección">
+</picture>
+</details>
+
+<details>
+<summary>Buscar con Ctrl + K y abrir la galería</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/find.png">
+  <img src="media/find.gif" width="100%" alt="Buscar con Ctrl + K y abrir la galería">
+</picture>
+</details>
+
+
 Guarda una página o varias pestañas sin cerrarlas. Usa **Organizar después** cuando aún no sepas dónde guardar algo. Separa proyectos en organizaciones, espacios y colecciones. Ancla hasta nueve accesos por organización. Busca con **Ctrl + K** o **Cmd + K**.
 
 Dentro de una colección puedes alternar entre lista y galería. Las portadas y descripciones son opcionales y pueden requerir permiso para consultar el sitio.
