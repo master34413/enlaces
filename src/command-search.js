@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr, locale } from './i18n.js';
 import { icon } from './icons.js';
 import { html as h } from './views.js';
@@ -15,7 +16,7 @@ export function setupCommandSearch({getWorkspace,getActiveId,navigate,activateOr
   const panel=document.createElement('dialog');
   panel.className='command-search';
   panel.setAttribute('aria-label',tr("Buscar en tu biblioteca"));
-  panel.innerHTML=`<div class="command-input">${icon('search')}<input id="command-query" type="search" placeholder="${tr("Buscar en tu biblioteca…")}" aria-label="${tr("Buscar en tu biblioteca")}" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results" autocomplete="off" autofocus>
+  panel.replaceChildren(uiFragment(`<div class="command-input">${icon('search')}<input id="command-query" type="search" placeholder="${tr("Buscar en tu biblioteca…")}" aria-label="${tr("Buscar en tu biblioteca")}" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results" autocomplete="off" autofocus>
     <button data-command="clear" aria-label="${tr("Borrar búsqueda")}" hidden>${icon('close')}</button>
     <button data-command="close" aria-label="${tr("Cerrar búsqueda")}"><kbd>Esc</kbd></button></div>
     <div class="command-scope"><select id="command-scope" aria-label="${tr("Buscar en")}"></select>
@@ -23,7 +24,7 @@ export function setupCommandSearch({getWorkspace,getActiveId,navigate,activateOr
     <div id="command-results" role="listbox" aria-label="${tr("Resultados de búsqueda")}"></div>
     <div class="command-extra"></div>
     <footer><span>${tr("↑↓ Navegar")}</span><span>${tr("↵ Elegir")}</span><span>${tr("Esc Cerrar")}</span><span class="command-count"></span></footer>
-    <span class="sr-only command-status" role="status"></span>`;
+    <span class="sr-only command-status" role="status"></span>`));
   document.body.append(panel);
   const $=s=>panel.querySelector(s);
   const input=$('#command-query'), scope=$('#command-scope'), type=$('#command-type'), list=$('#command-results'),extra=$('.command-extra');
@@ -46,7 +47,7 @@ export function setupCommandSearch({getWorkspace,getActiveId,navigate,activateOr
     for(const option of type.options)option.textContent=searchTypes[option.value]+(home?'':' · '+format(counts[option.value]||0));
     const previous=list.scrollTop;
     list.dataset.home=home?'true':'false';
-    list.innerHTML=visible.map((r,i)=>{
+    list.replaceChildren(uiFragment(visible.map((r,i)=>{
       const label=home?(r.url||r.type==='collection'?(i===0?tr("Anclados"):''):i===0||visible[i-1].url||visible[i-1].type==='collection'?tr("Ir a"):''):i===0&&group.length>1?tr("Mejor coincidencia"):i===1?tr("Otros resultados"):'';
       const action=verbs[r.type]||tr("Ir");
       const path=org&&r.path?.startsWith(org.name+' / ')?r.path.slice(org.name.length+3):r.path;
@@ -54,16 +55,16 @@ export function setupCommandSearch({getWorkspace,getActiveId,navigate,activateOr
       return `<div id="command-result-${i}" role="option" data-heading="${label}" aria-selected="false" data-search-result="${i}">
         ${icon(r.image||glyph[r.type])}<span><strong>${h(r.name)}</strong>${detail?'<small>'+h(detail)+'</small>':''}</span>
         <span class="command-result-action"><span>${action}</span>${icon(r.url?'arrow':'chevron')}</span></div>`;
-    }).join('');
+    }).join('')));
     let message=home?'':total(group.length);
-    extra.innerHTML='';
+    extra.replaceChildren();
     if(!visible.length){
       const other=!!results.length, wider=org&&getWorkspace().organizations.length>1;
       const text=other?tr("Ver los resultados de otros tipos"):wider?tr("Buscar en todas las organizaciones"):tr("Borrar búsqueda y filtros");
       message=input.value.trim()?tr("Sin coincidencias para «{0}»",input.value.trim()):tr("No hay resultados de este tipo.");
-      extra.innerHTML=`<p>${h(message)}</p><button class="button" data-command="${other?'all':wider?'wider':'reset'}">${text}</button>`;
+      extra.replaceChildren(uiFragment(`<p>${h(message)}</p><button class="button" data-command="${other?'all':wider?'wider':'reset'}">${text}</button>`));
     }else if(!home&&visible.length<group.length){
-      extra.innerHTML=`<button class="button command-more" data-command="more">${tr("Mostrar más resultados")}</button>`;
+      extra.replaceChildren(uiFragment(`<button class="button command-more" data-command="more">${tr("Mostrar más resultados")}</button>`));
       message=tr("{0} de {1}",format(visible.length),message);
     }
     $('.command-count').textContent=visible.length?message:'';
@@ -99,7 +100,7 @@ export function setupCommandSearch({getWorkspace,getActiveId,navigate,activateOr
       }catch{
         if(signal.aborted)return;
         const message=tr("No se pudo completar la búsqueda.");
-        extra.innerHTML='<p>'+message+`</p><button class="button" data-command="retry">${tr("Volver a buscar")}</button>`;
+        extra.replaceChildren(uiFragment('<p>'+message+`</p><button class="button" data-command="retry">${tr("Volver a buscar")}</button>`));
         $('.command-status').textContent=message;
       }finally{if(!signal.aborted){clearTimeout(wait);list.setAttribute('aria-busy','false');}}
     },delay);

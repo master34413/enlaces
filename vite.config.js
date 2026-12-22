@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
   build: ['extension', 'firefox'].includes(mode) ? {
     outDir: mode === 'firefox' ? 'dist-extension-firefox' : 'dist-extension',
     rollupOptions: {
-      input: { index: resolve('index.html'), popup: resolve('popup.html'), background: resolve('src/extension/background.js') },
+      input: { index: resolve('index.html'), popup: resolve('popup.html'), captureOverlay: resolve('capture-overlay.html'), background: resolve('src/extension/background.js') },
       output: { entryFileNames: chunk => chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js' },
     },
   } : undefined,
@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => ({
     apply: 'build',
     enforce: 'post',
     generateBundle(_, bundle) {
+      this.emitFile({ type:'asset', fileName:'DOMPURIFY-LICENSE.txt', source:readFileSync('node_modules/dompurify/LICENSE','utf8') });
       this.emitFile({ type:'asset', fileName:'STREAM-PARSER-LICENSE.txt', source:readFileSync('node_modules/@streamparser/json/LICENSE','utf8') });
       if (['extension', 'firefox'].includes(mode)) {
         const manifest = extensionManifest(mode);

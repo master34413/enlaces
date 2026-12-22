@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { spaceColor } from './space-colors.js';
 import { tr } from './i18n.js';
 import { icon } from './icons.js';
@@ -23,7 +24,8 @@ export function setupSidebarActions(app, { getLibrary, changePin, pinUrl, export
   }
   function renderBody(){
     const active=document.activeElement, attr=['data-pin-remove','data-pin-up','data-pin-down'].find(k=>active?.hasAttribute(k)),value=attr&&active.getAttribute(attr);
-    panel.querySelector('.sidebar-dialog-body').innerHTML=content();
+    panel.querySelector('.sidebar-dialog-body').replaceChildren(uiFragment(content()));
+    if(mode==='sidebar-tools' && ['chrome-extension:','moz-extension:'].includes(location.protocol)) panel.querySelector('.sidebar-utilities').append(uiFragment(`<button class="nav-link" type="button" data-shortcut-settings>${icon('settings')}${tr('Atajos de teclado')}</button>`));
     if(attr){const next=[...panel.querySelectorAll(`[${attr}]`)].find(el=>el.getAttribute(attr)===value&&!el.disabled);(next||panel.querySelector('[data-pin-picker]'))?.focus({preventScroll:true});}
   }
   function open(nextMode,source=document.activeElement){
@@ -32,7 +34,7 @@ export function setupSidebarActions(app, { getLibrary, changePin, pinUrl, export
     mode=nextMode;orgId=getLibrary().id;panel.dataset.mode=mode;
     panel.classList.toggle('sidebar-dialog-anchored',desktop.matches&&['sidebar-tools','sidebar-spaces','pin-shortcuts'].includes(mode));
     const org=getLibrary(), full=pinnedEntries(org).length>=MAX_PINNED;
-    panel.innerHTML=mode==='pin-picker'?`<header class="pin-url-header"><h2 id="sidebar-dialog-title">${tr("Anclar enlace")}</h2><button type="button" class="icon-button" data-sidebar-close aria-label="${tr("Cerrar")}">${icon('close')}</button></header><p class="pin-url-context">${tr("{0} · {1} de 9 anclados", html(org.name), pinnedEntries(org).length)}</p>${full?`<div class="pin-url-limit"><p>${tr("Tus nueve accesos ya están ocupados.")}</p><p>${tr("Desancla uno para añadir otro.")}</p><button type="button" class="button" data-pin-manage>${tr("Gestionar anclados")}</button></div>`:`<form class="pin-url-form" novalidate><label class="field" for="pin-url"><span>${tr("Enlace")}</span><input id="pin-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com" aria-describedby="pin-url-error" required autofocus></label><p id="pin-url-error" class="error" role="alert" hidden></p><footer><button class="button quiet" type="button" data-sidebar-close>${tr("Cancelar")}</button><button class="button primary" type="submit" disabled>${tr("{0}Anclar enlace", icon('pin'))}</button></footer></form>`}`:`<header class="dialog-header"><div><h2 id="sidebar-dialog-title">${titles[mode]}</h2><p>${html(org.name)}</p></div><button type="button" class="icon-button" data-sidebar-close aria-label="${tr("Cerrar")}">${icon('close')}</button></header><div class="sidebar-dialog-body"></div><p class="sidebar-dialog-status" role="status"></p>`;
+    panel.replaceChildren(uiFragment(mode==='pin-picker'?`<header class="pin-url-header"><h2 id="sidebar-dialog-title">${tr("Anclar enlace")}</h2><button type="button" class="icon-button" data-sidebar-close aria-label="${tr("Cerrar")}">${icon('close')}</button></header><p class="pin-url-context">${tr("{0} · {1} de 9 anclados", html(org.name), pinnedEntries(org).length)}</p>${full?`<div class="pin-url-limit"><p>${tr("Tus nueve accesos ya están ocupados.")}</p><p>${tr("Desancla uno para añadir otro.")}</p><button type="button" class="button" data-pin-manage>${tr("Gestionar anclados")}</button></div>`:`<form class="pin-url-form" novalidate><label class="field" for="pin-url"><span>${tr("Enlace")}</span><input id="pin-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com" aria-describedby="pin-url-error" required autofocus></label><p id="pin-url-error" class="error" role="alert" hidden></p><footer><button class="button quiet" type="button" data-sidebar-close>${tr("Cancelar")}</button><button class="button primary" type="submit" disabled>${tr("{0}Anclar enlace", icon('pin'))}</button></footer></form>`}`:`<header class="dialog-header"><div><h2 id="sidebar-dialog-title">${titles[mode]}</h2><p>${html(org.name)}</p></div><button type="button" class="icon-button" data-sidebar-close aria-label="${tr("Cerrar")}">${icon('close')}</button></header><div class="sidebar-dialog-body"></div><p class="sidebar-dialog-status" role="status"></p>`));
     if(mode!=='pin-picker')renderBody();
     if(!panel.open)panel.showModal();position();
     (panel.querySelector('#pin-url')||panel.querySelector('[data-space-filter]')||panel.querySelector('[data-sidebar-close]'))?.focus();

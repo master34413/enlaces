@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr } from './i18n.js';
 import { tagColor } from './tag-colors.js';
 import { checkedTagName, linkTags, tagKey, tagName } from './tags.js';
@@ -18,10 +19,10 @@ export function mountTagEditor(container, organization, link, pending = {}) {
   });
   let options = [];
   let active = -1;
-  container.innerHTML = `<label for="${prefix}-search">${tr("Etiquetas")}</label><div class="tag-editor-selected"></div>
+  container.replaceChildren(uiFragment(`<label for="${prefix}-search">${tr("Etiquetas")}</label><div class="tag-editor-selected"></div>
     <input id="${prefix}-search" type="text" maxlength="128" placeholder="${tr("Buscar o crear etiqueta")}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${prefix}-suggestions" aria-describedby="${prefix}-help" autocomplete="off">
     <div id="${prefix}-suggestions" role="listbox" aria-label="${tr("Sugerencias de etiquetas")}" hidden></div>
-    <small id="${prefix}-help">${tr("Enter para añadir · Puedes elegir varias etiquetas.")}</small><p class="tag-editor-message" role="status"></p>`;
+    <small id="${prefix}-help">${tr("Enter para añadir · Puedes elegir varias etiquetas.")}</small><p class="tag-editor-message" role="status"></p>`));
   const input = container.querySelector('input');
   input.value = pending.input || '';
   const suggestions = container.querySelector('[role=listbox]');
@@ -41,7 +42,7 @@ export function mountTagEditor(container, organization, link, pending = {}) {
     suggestions.children[active]?.scrollIntoView({block:'nearest'});
   }
   function renderChips() {
-    chips.innerHTML = selected.map((name, index) => `<button type="button" class="tag-chip" data-tag-color="${tagColor(organization.tags?.find((tag) => tag.name === name) || { name })}" data-tag-remove="${index}" aria-label="${tr("Quitar {0}", html(name))}">${html(name)} <span aria-hidden="true">×</span></button>`).join('');
+    chips.replaceChildren(uiFragment(selected.map((name, index) => `<button type="button" class="tag-chip" data-tag-color="${tagColor(organization.tags?.find((tag) => tag.name === name) || { name })}" data-tag-remove="${index}" aria-label="${tr("Quitar {0}", html(name))}">${html(name)} <span aria-hidden="true">×</span></button>`).join('')));
   }
   function suggest() {
     const value = tagName(input.value);
@@ -52,7 +53,7 @@ export function mountTagEditor(container, organization, link, pending = {}) {
       options.push({ name: value, create: true });
     }
     active = -1;
-    suggestions.innerHTML = options.map((option, index) => `<div role="option" id="${prefix}-option-${index}" data-tag-option="${index}" aria-selected="false">${option.create ? tr("＋ Crear «{0}»", html(option.name)) : `<span class="tag-chip" data-tag-color="${option.color}">${html(option.name)}</span>`}</div>`).join('');
+    suggestions.replaceChildren(uiFragment(options.map((option, index) => `<div role="option" id="${prefix}-option-${index}" data-tag-option="${index}" aria-selected="false">${option.create ? tr("＋ Crear «{0}»", html(option.name)) : `<span class="tag-chip" data-tag-color="${option.color}">${html(option.name)}</span>`}</div>`).join('')));
     suggestions.hidden = !options.length;
     input.setAttribute('aria-expanded', String(options.length > 0));
     input.removeAttribute('aria-activedescendant');

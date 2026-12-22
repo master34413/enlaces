@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr } from './i18n.js';
 import { html } from './views.js';
 import { icon } from './icons.js';
@@ -27,14 +28,14 @@ export function setupQuickCapture(app, { getLibrary, save, render, expand }) {
     const library = getLibrary();
     const target = findCollection(library, id)?.collection;
     if (!target) return;
-    slot.innerHTML = `<form id="quick-form" class="quick-capture" data-collection="${html(id)}" aria-label="${tr("Añadir enlace a {0}", html(target.name))}" novalidate>
+    slot.replaceChildren(uiFragment(`<form id="quick-form" class="quick-capture" data-collection="${html(id)}" aria-label="${tr("Añadir enlace a {0}", html(target.name))}" novalidate>
       <label class="quick-address">${icon('link')}<span class="sr-only">${tr("Dirección web")}</span>
         <input id="quick-url" name="url" inputmode="url" autocomplete="url" spellcheck="false" autocapitalize="off" placeholder="${tr("Pega un enlace")}" value="${html(draft)}" required aria-describedby="quick-message">
       </label>
       <button class="button primary small" type="submit" aria-label="${tr("Guardar enlace")}" title="${tr("Guardar enlace (Enter)")}">${icon('check')}<span>${tr("Guardar")}</span></button>
       <button class="icon-button" type="button" data-id="${html(id)}" data-action="quick-cancel" aria-label="${tr("Cancelar")}" title="${tr("Cancelar (Esc)")}">${icon('close')}</button>
       <p class="quick-message" id="quick-message" role="alert" hidden></p>
-    </form>`;
+    </form>`));
     const form = slot.querySelector('form');
     const input = form.elements.url;
     function update() {

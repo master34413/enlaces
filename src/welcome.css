@@ -22,7 +22,7 @@ dialog.welcome {
 .welcome li {min-inline-size:0;padding:12px 12px 22px;border-radius:18px;background:color-mix(in srgb,var(--subtle) 38%,var(--surface));overflow-wrap:anywhere}
 .welcome .guide-art {background:color-mix(in srgb,var(--primary) 8%,var(--subtle));padding:12px;border-radius:12px;min-block-size:152px;font-size:12px;pointer-events:none}
 .guide-mini-head {font-weight:500;font-size:14px;min-block-size:24px;margin-block-end:8px}
-.guide-mini-head small {margin-inline-start:auto;font-size:11px;font-weight:400;color:var(--muted)}
+.guide-mini-head small {margin-inline-start:auto;font-size:11px;font-weight:400;color:color-mix(in srgb,var(--ink) 40%,var(--muted))}
 .guide-mini-head > svg:last-child:not(:first-child) {margin-inline-start:auto}
 .guide-row {min-block-size:28px;line-height:1.4}
 .guide-row svg,.guide-mini-head>svg {color:var(--primary);inline-size:16px;block-size:16px}
@@ -30,7 +30,7 @@ dialog.welcome {
 .guide-destination {display:flex;align-items:center;gap:12px;margin-block-start:8px}
 .guide-destination>.guide-row {background:color-mix(in srgb,var(--primary) 14%,transparent);padding:6px 8px;border-radius:6px;flex:1}
 .guide-project {display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
-.guide-project small {color:var(--muted)}
+.guide-project small {color:color-mix(in srgb,var(--ink) 40%,var(--muted))}
 .guide-orgs {display:flex;flex-direction:column;align-items:center;gap:10px;padding-block-start:10px}
 .guide-orgs span {inline-size:32px;block-size:32px;display:grid;place-items:center;background:#7043ce;color:white;border-radius:9px;font-size:11px}
 .guide-orgs span:nth-child(2) {background:#a94f0c}

@@ -29,6 +29,7 @@ try {
   assert.equal(await library.locator('h1').textContent(),'Todos los enlaces');
   assert.equal(await library.locator('.pwa-panel').isVisible(),false);
   assert.equal(await library.evaluate(()=>document.querySelector('script:not([src])')!==null),false);
+  await library.locator('dialog.welcome').waitFor();await library.keyboard.press('Escape');await library.locator('dialog.welcome').waitFor({state:'detached'});
   const capture = await context.newPage();
   await capture.setViewportSize({width:400,height:600});
   await capture.goto(`${root}/popup.html`);
@@ -89,7 +90,7 @@ try {
   const quickDestination=await capture.evaluate(async()=> (await chrome.storage.local.get('lastDestination')).lastDestination);
   await library.goto(`${root}/index.html#org/${quickDestination.organizationId}/collection/${quickDestination.collectionId}`);
   await library.waitForFunction(()=>document.querySelectorAll('.organizer-row').length===2);
-  await library.keyboard.press('Control+k');
+  await library.bringToFront();await library.keyboard.press('Control+k');
   await library.locator('#command-query').fill('example.org');
   await library.waitForFunction(()=>document.querySelectorAll('[role=option]').length===3);
   await library.locator('#command-type').selectOption('link');
@@ -124,7 +125,7 @@ try {
   await library.locator('[data-action=link-menu]').first().click();
   await library.locator('[data-action=toggle-pin]').click();
   await library.waitForFunction(()=>document.querySelectorAll('.pinned-shortcut').length===1);
-  await library.keyboard.press('Control+k');
+  await library.bringToFront();await library.keyboard.press('Control+k');
   await library.locator('#command-query').fill('#Desarrollo');
   await library.waitForFunction(()=>document.querySelector('#command-type option[value=tag]')?.textContent.includes('1'));
   await library.locator('#command-type').selectOption('tag');

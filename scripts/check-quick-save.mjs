@@ -35,7 +35,7 @@ try {
   }
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await open('https://example.org/quick-one');
-  assert.equal(await page.locator('#capture-destination-fields').isVisible(),true);
+  assert.equal(await page.locator('#collection-trigger [data-symbol=bookmark]').isVisible(),true);
   assert.equal(await page.locator('[name=organization]').inputValue(),'work');
   assert.equal(await page.locator('#destination-name').textContent(),'Organizar después');
   assert.equal((await read()).organizations[1].spaces[0].collections.length,2,'Opening a popup must not create a collection');
@@ -100,7 +100,13 @@ try {
   // Choosing a destination before saving uses that destination immediately.
   await page.setViewportSize({width:400,height:600});
   await page.locator('#collection-trigger').click();
-  await page.locator('[data-collection-choice=research]').click();
+  await page.locator('#capture-search:focus').waitFor();
+  await page.locator('#capture-search').fill('Investigación');
+  await page.waitForFunction(query => {
+    const results = document.querySelectorAll('[data-collection-choice]');
+    return results.length === 1 && results[0].textContent.includes(query);
+  }, 'Investigación');
+  await page.locator('[data-collection-choice]').filter({hasText:'Investigación'}).click();
   await page.locator('#capture-submit').click();
   await page.locator('#capture-success:not([hidden])').waitFor();
   state=await read();
@@ -116,15 +122,17 @@ try {
   large.organizations[1].spaces[0].collections.push(...Array.from({length:1000},(_,i)=>({id:`catalog-${i}`,name:`Colección ${i}`,links:[]})));
   await page.evaluate(async workspace=>new Promise((resolve,reject)=>{const r=indexedDB.open('enlaces-local');r.onsuccess=()=>{const db=r.result,t=db.transaction('library','readwrite');t.objectStore('library').put(workspace,'main');t.oncomplete=()=>{db.close();resolve()};t.onabort=()=>reject(t.error)};}),large);
   await open('https://example.org/large-library');
-  assert.equal(await page.locator('#collection-options button').count(),0);
-  assert.equal(await page.locator('[name=collection] option').count(),1);
   await page.locator('#collection-trigger').click();
-  await page.waitForFunction(()=>document.querySelectorAll('[data-collection-choice]').length===60);
+  await page.locator('[data-collection-choice]').first().waitFor();
   assert.equal(await page.locator('[data-collection-choice]').count(),60);
   await page.locator('#capture-search').fill('Colección 999');
-  assert.equal(await page.locator('[data-collection-choice]').count(),1);
-  assert.equal(await page.locator('[data-collection-choice]').getAttribute('data-collection-choice'),'catalog-999');
+  await page.waitForFunction(query => {
+    const results = document.querySelectorAll('[data-collection-choice]');
+    return results.length === 1 && results[0].textContent.includes(query);
+  }, 'Colección 999');
+  await page.locator('[data-collection-choice]').filter({hasText:'Colección 999'}).click();
+  assert.match(await page.locator('#collection-name').textContent(),/999/);
   assert.deepEqual(errors,[]);
-  Object.assign(report,{quickSave:true,activeOrganization:true,lazyInbox:true,failedWritePreservesDraft:true,visibleDestination:true,manualDestination:true,resetOnReopen:true,saveAlso:true,sameDestinationOffersExisting:true,pagedCatalog1000:true,errors});
+  Object.assign(report,{quickSave:true,activeOrganization:true,lazyInbox:true,failedWritePreservesDraft:true,visibleDestination:true,manualDestination:true,resetOnReopen:true,saveAlso:true,sameDestinationOffersExisting:true,searchableCatalog1000:true,errors});
   writeFileSync('.tmp/quick-save/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 } finally {await context.close();}

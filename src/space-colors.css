@@ -45,3 +45,4 @@ body :is(.rail,.sidebar-space-list) a[data-folder-color][aria-current]>svg:first
 .folder-palette input:not(:checked) + svg {display:none}
 @media(max-width:420px){.folder-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(forced-colors:active){.folder-palette label:has(:checked){border:2px solid Highlight}}
+

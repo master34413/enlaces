@@ -1,0 +1,112 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { createServer } from 'vite';
+
+const server = process.env.NAVIGATION_URL ? null : await createServer({ server: { host: '127.0.0.1', port: 4186, strictPort: true } });
+await server?.listen();
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', (error) => errors.push(error.message));
+const base = process.env.NAVIGATION_URL || 'http://127.0.0.1:4186';
+mkdirSync('.tmp/navigation', { recursive: true });
+try {
+  await page.goto(base);
+  await page.locator('h1').waitFor();
+  await page.evaluate(async () => {
+    const { writeLibrary } = await import('/src/storage.js');
+    const { emptyWorkspace, makeOrganization } = await import('/src/organizations.js');
+    const workspace = emptyWorkspace();
+    const org = workspace.organizations[0];
+    org.tags = [{ id: 'tag', name: 'Investigación', color: 'rosa' }];
+    org.spaces[0].collections.push({ id: 'design', name: 'Diseño de producto', color: 'violeta', links: [{ id: 'l1', url: 'https://example.org/design', title: 'Guía de diseño', tagIds: ['tag'] }] });
+    const other = makeOrganization('Diseño Studio', 'studio');
+    other.spaces[0].collections.push({ id: 'design', name: 'Diseño de producto', links: [] });
+    workspace.organizations.push(other);
+    await writeLibrary(() => workspace);
+  });
+  await page.goto(`${base}/#org/biblioteca-personal/space/personal`);
+  await page.reload();
+  await page.locator('.collection-card').waitFor();
+  assert.equal(await page.locator('.org-rail [data-action]').count(), 3);
+  assert.equal(await page.locator('.org-rail [data-action=focus-search]').count(), 0);
+  assert.equal(await page.locator('.org-rail-label svg').count(), 1);
+  await page.locator('#search').click();
+  await page.locator('#command-query').fill('diseno');
+  await page.waitForFunction(() => document.querySelectorAll('[role=option]').length === 2);
+  assert.equal(await page.locator('[role=option]').count(), 2);
+  await page.locator('#command-scope').selectOption('all');
+  await page.waitForFunction(() => document.querySelectorAll('[role=option]').length === 4);
+  await page.locator('[data-search-type=collection]').click();
+  assert.equal(await page.locator('[role=option]').count(), 2);
+  await page.locator('#command-query').press('ArrowDown');
+  await page.locator('#command-query').press('Escape');
+  assert.equal(await page.locator('.command-search').isVisible(), false);
+  assert.equal(await page.locator('#search').evaluate((node) => node === document.activeElement), true);
+  await page.keyboard.press('Control+k');
+  await page.locator('#command-query').fill('zzzzmissing');
+  await page.locator('.command-empty').waitFor();
+  await page.locator('[data-search-all]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-search-all]'));
+  await page.locator('#command-query').fill('diseno');
+  await page.waitForFunction(() => document.querySelectorAll('[role=option]').length === 4);
+  await page.screenshot({ animations: 'disabled', path: '.tmp/navigation/search-light.png' });
+  await page.keyboard.press('Escape');
+  await page.locator('[data-action=choose-org]').first().click();
+  await page.locator('#organization-filter').fill('studio');
+  assert.equal(await page.locator('.organization-options li:visible').count(), 1);
+  await page.locator('[data-action=close-dialog]').click();
+  await page.goto(`${base}/#org/biblioteca-personal/tags`);
+  await page.locator('[data-action=rename-tag]').click();
+  await page.locator('[name=tagColor]').selectOption('verde');
+  await page.locator('#dialog button[type=submit]').click();
+  await page.locator('.tag-catalog-row[data-tag-color=verde]').waitFor();
+  await page.reload();
+  await page.locator('.tag-catalog-row[data-tag-color=verde]').waitFor();
+  await page.goto(`${base}/#org/biblioteca-personal/space/personal`);
+  await page.locator('.collection-card .first-tag[data-tag-color=verde]').waitFor();
+  assert.equal(await page.locator('.collection-card').first().evaluate((node) => getComputedStyle(node).overflowX), 'clip');
+  await page.screenshot({ animations: 'disabled', path: '.tmp/navigation/cards-light.png' });
+  await page.locator('[data-action=link-menu]').first().click();
+  assert.equal(await page.locator('#action-menu button').nth(1).getAttribute('data-action'), 'copy-link');
+  await page.screenshot({ animations: 'disabled', path: '.tmp/navigation/link-menu.png' });
+  await page.keyboard.press('Escape');
+  await page.locator('[data-action=choose-org]').first().click();
+  await page.screenshot({ animations: 'disabled', path: '.tmp/navigation/organizations-light.png' });
+  await page.keyboard.press('Escape');
+  // Native keyboard navigation to another organization's empty collection.
+  await page.keyboard.press('Control+k');
+  await page.locator('#command-scope').selectOption('all');
+  await page.locator('#command-query').fill('diseno');
+  await page.waitForFunction(() => document.querySelectorAll('[role=option]').length === 4);
+  await page.locator('[data-search-type=collection]').click();
+  const foreignIndex = await page.locator('[role=option]').evaluateAll((nodes) => nodes.findIndex((node) => node.textContent.includes('Studio')));
+  await page.locator('#command-query').focus();
+  if (foreignIndex === 1) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/org\/studio\/collection\/design/);
+  await page.locator('#library-filter').fill('nada');
+  await page.locator('#library-filter').fill('');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((mode) => { localStorage.setItem('enlaces:theme', mode); }, theme);
+    await page.reload();
+    await page.locator('h1').waitFor();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.keyboard.press('Control+k');
+      await page.locator('#command-query').fill('diseno');
+      await page.locator('[role=option]').first().waitFor();
+      assert.ok(await page.locator('.command-search').evaluate((node) => { const r = node.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+      await page.screenshot({ animations: 'disabled', path: `.tmp/navigation/search-${theme}-${width}.png` });
+      await page.keyboard.press('Escape');
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log('Navigation checks passed: rail, scope/type filters, accents, empty state, keyboard routing/focus, organization filter, persisted tag color, card clipping, light/dark at 1440 and 390px.');
+} catch (error) {
+  console.error('Browser diagnostics:', errors, await page.locator('.command-search').evaluate((node) => ({ open: node.open, text: node.textContent, input: node.querySelector('input')?.value })).catch(() => null));
+  await page.screenshot({ animations: 'disabled', path: '.tmp/navigation/failure.png' }).catch(() => {});
+  throw error;
+} finally { await context.close(); await browser.close(); await server?.close(); }

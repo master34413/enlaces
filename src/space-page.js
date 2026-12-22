@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import {spacePage,collectionCardBody} from './views.js';
 import {findCollection} from './library.js';
 
@@ -29,7 +30,7 @@ function card(current,next,library){
   const oldBody=current.querySelector('.card-body'),nextBody=next.querySelector('.card-body');
   const oldRegion=oldBody.querySelector('.card-links'),collection=findCollection(library,next.dataset.collectionCard)?.collection;
   // Preserve the user's loaded window even when the card is currently folded.
-  if(oldRegion&&collection&&(Number(oldRegion.dataset.loaded)>20||!nextBody.firstElementChild))nextBody.innerHTML=collectionCardBody(library,collection,Math.max(20,Number(oldRegion.dataset.loaded)));
+  if(oldRegion&&collection&&(Number(oldRegion.dataset.loaded)>20||!nextBody.firstElementChild))nextBody.replaceChildren(uiFragment(collectionCardBody(library,collection,Math.max(20,Number(oldRegion.dataset.loaded)))));
   const nextRegion=nextBody.querySelector('.card-links');
   current.className=next.className;current.dataset.color=next.dataset.color;oldBody.hidden=nextBody.hidden;
   const head=current.querySelector('.collection-head'),nextHead=next.querySelector('.collection-head');
@@ -40,7 +41,7 @@ function card(current,next,library){
   }else if(nextBody.firstElementChild){oldBody.replaceChildren(...nextBody.childNodes);}
 }
 export function renderSpacePage(main,space,collapsed,orgId,limit,library,view='cards',page=0){
-  const template=document.createElement('template');template.innerHTML=spacePage(space,collapsed,orgId,limit,library,view,page);
+  const template=document.createElement('template');template.content.replaceChildren(uiFragment(spacePage(space,collapsed,orgId,limit,library,view,page)));
   const scope=`${orgId}/${space.id}/${view}`,old=main.querySelector('.collections'),next=template.content.querySelector('.collections');
   if(view!=='cards'||main.dataset.spaceScope!==scope||!old||!next){
     main.replaceChildren(template.content);main.dataset.spaceScope=scope;

@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { findCollection } from './library.js';
 import { collectionRows } from './views.js';
 
@@ -18,8 +19,8 @@ export function setupCollectionScroll(app, getLibrary) {
     if (end <= start) return;
     const button = element.querySelector('[data-action="more-card-links"]');
     const markup = collectionRows(library, collection, start, end);
-    if (button) button.insertAdjacentHTML('beforebegin', markup);
-    else element.insertAdjacentHTML('beforeend', markup);
+    if (button) button.before(uiFragment(markup));
+    else element.append(uiFragment(markup));
     element.dataset.loaded = end;
     if (end === collection.links.length && button) {
       if (focusNew) element.querySelectorAll('.preview-link')[start]?.focus({ preventScroll: true });

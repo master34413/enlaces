@@ -97,3 +97,11 @@ body [data-tint]:is(.card-link-row,.row-entry,.link-card,.organizer-row):hover {
 .batch-open-dialog .dialog-body > p { margin:0; font-size:14px; color:var(--ink); line-height:1.5; }
 .batch-open-dialog .dialog-header p { overflow-wrap:anywhere; font-size:14px; }
 .batch-open-dialog .dialog-actions { flex-wrap:wrap; }
+.gallery-location-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:auto; min-width:0; }
+.gallery-location-tags .compact-tags { margin:0; }
+.gallery-location { display:inline-flex; gap:5px; align-items:center; max-width:100%; color:var(--muted); background:var(--subtle); border:1px solid var(--line); border-radius:5px; padding:3px 6px; font-size:12px; min-width:0; }
+.gallery-location svg { width:13px; height:13px; flex:none; }
+.gallery-location span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.gallery-location:focus-visible span { white-space:normal; overflow-wrap:anywhere; }
+.simple-add-dialog { width:min(460px,calc(100% - 24px)); }
+.simple-add-dialog .dialog-body { min-height:0; }

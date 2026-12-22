@@ -1,3 +1,4 @@
+import {uiFragment} from '../ui-fragment.js';
 import { tr, locale } from '../i18n.js';
 import { captureLocations, captureInbox, moveExistingCapture, undoCaptureMove } from './capture.js';
 import { findCollection } from '../library.js';
@@ -9,17 +10,17 @@ export function mountCaptureDuplicates({ form, field, api, getOrganization, getD
   notice.id = 'capture-duplicate';
   notice.hidden = true;
   notice.setAttribute('aria-label', tr("Ubicaciones guardadas"));
-  notice.innerHTML = `<strong></strong><p></p><div class="duplicate-actions"><button type="button" data-duplicate-view>${tr("Ver enlace")}</button><button type="button" data-duplicate-move>${tr("Mover aquí")}</button></div>`;
+  notice.replaceChildren(uiFragment(`<strong></strong><p></p><div class="duplicate-actions"><button type="button" data-duplicate-view>${tr("Ver enlace")}</button><button type="button" data-duplicate-move>${tr("Mover aquí")}</button></div>`));
   form.querySelector('.capture-destination').after(notice);
   const dialog = document.createElement('dialog');
   dialog.id = 'capture-locations';
   dialog.setAttribute('aria-labelledby', 'capture-locations-heading');
-  dialog.innerHTML = `<div class="duplicate-dialog-heading"><h2 id="capture-locations-heading"></h2><button type="button" data-duplicate-close aria-label="${tr("Cerrar ubicaciones")}">${tr("Cerrar")}</button></div><p id="duplicate-instruction"></p><fieldset><legend class="sr-only">${tr("Ubicación de origen")}</legend><div id="duplicate-locations"></div></fieldset><p id="duplicate-target"></p><p id="duplicate-dialog-error" role="alert" hidden></p><div class="duplicate-dialog-actions"><button type="button" class="button" data-duplicate-cancel>${tr("Cancelar")}</button><button type="button" class="button primary" data-duplicate-confirm>${tr("Mover aquí")}</button></div>`;
+  dialog.replaceChildren(uiFragment(`<div class="duplicate-dialog-heading"><h2 id="capture-locations-heading"></h2><button type="button" data-duplicate-close aria-label="${tr("Cerrar ubicaciones")}">${tr("Cerrar")}</button></div><p id="duplicate-instruction"></p><fieldset><legend class="sr-only">${tr("Ubicación de origen")}</legend><div id="duplicate-locations"></div></fieldset><p id="duplicate-target"></p><p id="duplicate-dialog-error" role="alert" hidden></p><div class="duplicate-dialog-actions"><button type="button" class="button" data-duplicate-cancel>${tr("Cancelar")}</button><button type="button" class="button primary" data-duplicate-confirm>${tr("Mover aquí")}</button></div>`));
   document.body.append(dialog);
   const undo = document.createElement('section');
   undo.id = 'capture-move-undo';
   undo.hidden = true;
-  undo.innerHTML = `<p></p><button type="button" class="button">${tr("Deshacer movimiento")}</button><p class="error" role="alert" hidden></p>`;
+  undo.replaceChildren(uiFragment(`<p></p><button type="button" class="button">${tr("Deshacer movimiento")}</button><p class="error" role="alert" hidden></p>`));
   document.querySelector('#open-saved').before(undo);
   const submit = document.querySelector('#capture-submit');
   const view = notice.querySelector('[data-duplicate-view]');

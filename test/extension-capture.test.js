@@ -89,3 +89,26 @@ test('Organizar después identity survives a renamed/moved collection and backup
   assert.equal(organization.spaces[0].collections.length,before);
   assert.equal(captureInbox(organization).collection.links.length,2);
 });
+
+test('new capture uses the specified space, collection color and tags',()=>{
+  const workspace=emptyWorkspace(), org=workspace.organizations[0], space=org.spaces[0];
+  const command={organizationId:org.id,url:'https://example.org/music',tagNames:['Audio'],
+    create:{spaceId:space.id,name:'Playlists',color:'azul'}};
+  const result=capturePage(workspace,command);
+  const collection=space.collections.find(c=>c.id===result.collectionId);
+  assert.equal(collection.color,'azul');
+  assert.equal(collection.links[0].id,result.id);
+  assert.equal(linkTags(org,collection.links[0])[0].name,'Audio');
+  const before=structuredClone(workspace);
+  for(const overrides of [{},{color:'unknown',name:'Other'},{spaceId:'deleted'}]){
+    assert.throws(()=>capturePage(workspace,{...command,create:{...command.create,...overrides}}));
+    assert.deepEqual(workspace,before);
+  }
+});
+
+test('right-click save rejects a stale space without redirecting to the inbox',()=>{
+  const workspace=emptyWorkspace(),org=workspace.organizations[0];
+  assert.throws(()=>capturePage(workspace,{organizationId:org.id,spaceId:'gone',
+    collectionId:org.spaces[0].collections[0].id,url:'https://example.org/'}));
+  assert.equal(allLinks(org).length,0);
+});

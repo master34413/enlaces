@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr } from './i18n.js';
 import { icon } from './icons.js';
 import { html } from './views.js';
@@ -18,7 +19,7 @@ export function setupSpaceOrder(app, { getLibrary, commit, prepare, announce }) 
     const space = findSpace(getLibrary(), button.dataset.spaceOrder); if (!space) return;
     trigger = button; spaceId = space.id; organizationId = getLibrary().id;
     const dates = hasCollectionDates(space), mode = spaceSortMode(space);
-    menu.innerHTML = `<header><strong>${tr("Ordenar colecciones")}</strong><small>${tr("Solo en {0}", html(space.name))}</small></header>${Object.entries(spaceSortModes).map(([value, label]) => `<button type="button" role="menuitemradio" aria-checked="${mode === value}" data-space-mode="${value}"${isDatedSort(value) && !dates ? ' disabled aria-describedby="space-date-hint"' : ''}>${icon(value === 'manual' ? 'grip' : 'sort')}<span>${html(label)}</span>${mode === value ? icon('check') : ''}</button>`).join('')}<p id="space-date-hint">${dates ? tr("Tu orden manual se conserva.") : tr("Sin fechas de creación. Puedes ordenar por nombre, enlaces o Manual.")}</p><div class="space-order-error" role="alert" hidden><p></p><button type="button" data-space-retry>${tr("Reintentar")}</button></div>`;
+    menu.replaceChildren(uiFragment(`<header><strong>${tr("Ordenar colecciones")}</strong><small>${tr("Solo en {0}", html(space.name))}</small></header>${Object.entries(spaceSortModes).map(([value, label]) => `<button type="button" role="menuitemradio" aria-checked="${mode === value}" data-space-mode="${value}"${isDatedSort(value) && !dates ? ' disabled aria-describedby="space-date-hint"' : ''}>${icon(value === 'manual' ? 'grip' : 'sort')}<span>${html(label)}</span>${mode === value ? icon('check') : ''}</button>`).join('')}<p id="space-date-hint">${dates ? tr("Tu orden manual se conserva.") : tr("Sin fechas de creación. Puedes ordenar por nombre, enlaces o Manual.")}</p><div class="space-order-error" role="alert" hidden><p></p><button type="button" data-space-retry>${tr("Reintentar")}</button></div>`));
     button.setAttribute('aria-controls', menu.id); button.setAttribute('aria-expanded', 'true'); menu.showPopover({ source: button });
     const rect = button.getBoundingClientRect(), rtl = getComputedStyle(button).direction === 'rtl';
     const left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, rtl ? rect.left : rect.right - menu.offsetWidth));

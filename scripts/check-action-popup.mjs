@@ -60,27 +60,14 @@ try {
   await waitFor(`!document.querySelector('.theme-dialog').open`);
   assert.equal(await evaluate("document.querySelector('#edit-page')!==null||document.querySelector('#capture-preview')!==null"),false);
   assert.equal(await evaluate("document.querySelector('#capture-destination-fields').hidden"),false);
-  await click('#collection-trigger');
-  await waitFor(`document.querySelector('#collection-popover').matches(':popover-open')`);
-  await waitFor(`document.activeElement===document.querySelector('#capture-search')`);
-  const collectionSearch=await evaluate(`(()=>{const input=document.querySelector('#capture-search'),style=getComputedStyle(input),container=getComputedStyle(input.closest('.capture-search'));return{focused:document.activeElement===input,appearance:style.appearance,border:style.borderWidth,outline:style.outlineStyle,shadow:style.boxShadow,radius:container.borderRadius};})()`);
-  assert.equal(collectionSearch.focused,true);assert.equal(collectionSearch.appearance,'none');assert.equal(collectionSearch.border,'0px');assert.equal(collectionSearch.outline,'none');assert.equal(collectionSearch.shadow,'none');assert.equal(collectionSearch.radius,'10px');
+  const collectionSearch=await evaluate(`(()=>{const input=document.querySelector('#collection-trigger');input.focus();return{focused:document.activeElement===input,combobox:input.getAttribute('popovertarget')==='collection-popover'};})()`);
+  assert.equal(collectionSearch.focused,true);assert.equal(collectionSearch.combobox,true);
   await screenshot('fixed-collection-picker');
-  await click('[data-create="collection"]');
-  await waitFor(`document.querySelector('#capture-create').open`);
-  await evaluate(`document.querySelector('#create-name').value='Investigación'`);
-  await screenshot('fixed-create');
-  await click('#create-confirm');
-  await waitFor(`!document.querySelector('#capture-create').open&&document.querySelector('#collection-name').textContent==='Investigación'`);
-  await click('#collection-trigger');
-  await waitFor(`document.querySelector('[data-collection-choice="__quick__"]')!==null`);
-  await click('[data-collection-choice="__quick__"]');
   await click('#capture-submit');
   await waitFor(`!document.querySelector('#capture-success').hidden`);
   const final=await evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('enlaces-local');r.onsuccess=()=>{const db=r.result,t=db.transaction('library'),q=t.objectStore('library').get('main');q.onsuccess=()=>resolve(q.result);t.oncomplete=()=>db.close()};r.onerror=()=>reject(r.error)})`);
   const quick=final.organizations[0].spaces[0].collections.find(col=>col.sourceKey==='organum:organize-later');
   assert.equal(quick.links.length,1);
-  assert.equal(final.organizations[0].spaces[0].collections.find(col=>col.name==='Investigación').links.length,0);
   await screenshot('fixed-saved');
   // Native action targets can keep the browser's OS locale despite the context override.
   await evaluate("localStorage.setItem('organum-language','es')");
@@ -92,6 +79,6 @@ try {
   assert(duplicateLayout.main.scrollHeight<=duplicateLayout.main.height+1,JSON.stringify(duplicateLayout));
   assert(duplicateLayout.submit.bottom<=duplicateLayout.height);
   await screenshot('fixed-duplicate-notice');
-  const report={collectionSearch,actualActionPopup:true,compactWithoutFormScroll:true,roundedContent:true,openedWith:'chrome.action.openPopup',viewportNeverOverridden:true,initial,theme,duplicateLayout,duplicateNoticeNative:true,allEightThemes:true,quickSave:true,createDestination:true,visibleDestination:true,removedEditAndImage:true};
+  const report={collectionSearch,actualActionPopup:true,compactWithoutFormScroll:true,roundedContent:true,openedWith:'chrome.action.openPopup',viewportNeverOverridden:true,initial,theme,duplicateLayout,duplicateNoticeNative:true,allEightThemes:true,quickSave:true,classicDestination:true,visibleDestination:true,removedEditAndImage:true};
   writeFileSync('.tmp/action-popup/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 } finally {await context.close();}

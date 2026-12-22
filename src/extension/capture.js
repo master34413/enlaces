@@ -1,7 +1,7 @@
 import { tr } from '../i18n.js';
-import { fail, quickLink, transferLink, undoCollectionChange } from '../collection-actions.js';
+import { checkedName, colors, fail, quickLink, transferLink, undoCollectionChange } from '../collection-actions.js';
 import { findOrganization } from '../organizations.js';
-import { allLinks, findCollection, webUrl } from '../library.js';
+import { makeCollection, allLinks, findCollection, webUrl } from '../library.js';
 import { assignTagNames, linkTags } from '../tags.js';
 import { captureInbox, ensureCaptureInbox } from '../organize-later.js';
 export { captureInbox, captureInboxSource } from '../organize-later.js';
@@ -20,14 +20,23 @@ function rejectDuplicate(organization, target, url, exceptId) {
   });
 }
 
-export function capturePage(workspace, { organizationId, collectionId, url, title, tagNames = [], quickSave = false }) {
+export function capturePage(workspace, { organizationId, collectionId, url, title, tagNames = [], quickSave = false, create, spaceId }) {
   const organization = findOrganization(workspace, organizationId);
+  if (create && organization) {
+    const space=organization.spaces.find(s=>s.id===create.spaceId);
+    if(!space || !Object.hasOwn(colors,create.color) || quickSave || collectionId) fail(tr('El destino ya no existe. Elige otra organización o colección.'));
+    const collection=makeCollection(checkedName(create.name,space.collections));
+    collection.color=create.color;
+    space.collections.push(collection);
+    collectionId=collection.id;
+  }
   if (!organization || (!quickSave && !findCollection(organization, collectionId))) {
     throw Object.assign(new Error(tr("El destino ya no existe. Elige otra organización o colección.")), { display: true });
   }
   if (!webUrl(url)) throw Object.assign(new Error(tr("Solo se pueden guardar páginas y enlaces http o https.")), { display: true });
   rejectDuplicate(organization, quickSave ? captureInbox(organization) : findCollection(organization, collectionId), url);
   const target = quickSave ? ensureCaptureInbox(organization) : findCollection(organization, collectionId);
+  if(spaceId && target.space.id!==spaceId) fail(tr('El destino ya no existe. Elige otra organización o colección.'));
   const result = quickLink(organization, target.collection.id, { url, title, tagNames });
   return { ...result, organizationId, spaceId: target.space.id };
 }

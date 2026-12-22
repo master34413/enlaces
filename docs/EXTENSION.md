@@ -1,5 +1,20 @@
 # Extensión de nueva pestaña
 
+## Guardado y acceso rápido · 1.17.0
+
+En la biblioteca, **Añadir enlace** solicita solo la URL y guarda en **Organizar después** de la organización activa. Dentro de una colección se usa la barra de guardado contextual. La edición completa conserva título, destino y etiquetas. Las tarjetas de Galería muestran el espacio y colección vigentes.
+
+El panel agregador permite buscar el destino por colección y espacio. Enter elige el destino; **Guardar enlace** confirma la escritura. Cambiar de organización exige elegir otro destino. El listado se desplaza sin ocultar el destino seleccionado.
+
+**Alt+Shift+O** muestra el selector para guardar la página actual en una colección, sobre la web que estás visitando. Busca por colección o espacio, elige el destino con Enter y confirma con **Guardar enlace**. La página de origen permanece abierta. Escape o Cancelar cierran sin guardar. El comando conserva el identificador interno anterior para mantener las asignaciones personalizadas.
+
+**Alt+Shift+S** abre el panel agregador. Los atajos funcionan con el navegador activo y pueden entrar en conflicto con otras asignaciones. En el pie del panel y en **Biblioteca local → menú → Atajos de teclado** se muestran las teclas realmente asignadas. **Cambiar atajos** abre la configuración nativa. También puedes usar **Elegir colección** desde el panel.
+
+El selector se inserta bajo demanda con los permisos `activeTab` y `scripting`, sin acceso permanente a todos los sitios. En páginas restringidas se abre en una ventana independiente. Cuando la URL no está disponible, permite pegarla. La interfaz recibe del proceso de fondo únicamente el catálogo de destinos y los datos de esa captura; la web anfitriona no recibe la biblioteca.
+
+El selector reutiliza la instancia de la pestaña de origen. Se registran hasta 20 referencias de colecciones abiertas o usadas para guardar, en el almacenamiento local de preferencias, fuera del respaldo JSON y sin navegación privada. Los nombres y recuentos se consultan en la biblioteca vigente; las referencias eliminadas no aparecen.
+
+
 La extensión utiliza Manifest V3 y sustituye la página de nueva pestaña del navegador por Organum. La biblioteca y el panel de captura comparten IndexedDB bajo el origen de la extensión.
 
 ## Instalar en Firefox y Zen

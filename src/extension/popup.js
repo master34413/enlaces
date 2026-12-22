@@ -1,4 +1,9 @@
+import {uiFragment} from '../ui-fragment.js';
 import { tr } from '../i18n.js';
+import { setupShortcutSettings, launchCollections } from '../shortcut-settings.js';
+import { recordCollection } from '../collection-access.js';
+import './compact-destination.css';
+import {colorPicker,destinationIcon} from './destination-icon.js';
 import '../tag-colors.css';
 import '../style.css';
 import './popup.css';
@@ -11,6 +16,8 @@ import { checkedName } from '../collection-actions.js';
 import { mountTagEditor } from '../tag-editor.js';
 import { captureInbox, capturePage } from './capture.js';
 import { icon } from '../icons.js';
+import keyboardIcon from 'lucide-static/icons/keyboard.svg';
+import expandIcon from 'lucide-static/icons/maximize-2.svg';
 import { extension, gecko } from './platform.js';
 import { bundledIcon, inlineIcon, rememberIcons } from '../local-icons.js';
 import { requestPreview } from '../preview-client.js';
@@ -28,11 +35,21 @@ let quickSave = true, savedLink, activeOrganizationId, existingRoute;
 const quickChoice = '__quick__';
 let collectionLimit = 60;
 let batch;
+
 let duplicates;
 const demo = !extension && new URLSearchParams(location.search).get('demo') === '1';
 let demoTheme = demo ? new URLSearchParams(location.search).get('appearance') : '';
 const demoValues = {};
 const api = demo ? {storage:{local:{get:async()=>demoValues,set:async value=>Object.assign(demoValues,value)},session:{get:async()=>({}),remove:async()=>{}}},tabs:{query:async()=>[{url:'https://www.genbeta.com/actualidad',title:tr("Herramientas que simplifican tu día a día")}],create:async()=>{}},runtime:{getURL:path=>path}} : extension;
+setupShortcutSettings();
+for(const [selector,svg] of [['[data-shortcut-settings]',keyboardIcon],['[data-open-collections]',expandIcon]]){
+  const button=form.querySelector(selector);
+  const glyph=document.createElement('img');
+  glyph.src=svg;
+  glyph.alt='';
+  button.prepend(glyph);
+}
+document.querySelector('[data-open-collections]').addEventListener('click',()=>void launchCollections(page?.id).then(()=>{if(!demo)window.close();}).catch(showError));
 // A toolbar popup is autosized by Chrome. Bootstrap it with intrinsic dimensions,
 // rather than vw/vh dimensions that recursively shrink the initial viewport.
 if (!api?.extension?.getViews?.({type:'popup'})?.includes(window)) document.documentElement.classList.remove('capture-action-root');
@@ -43,8 +60,8 @@ const field = name => form.elements.namedItem(name);
 const organization = () => findOrganization(workspace, field('organization').value);
 const space = () => findSpace(organization(), field('space').value);
 const mutate = change => demo ? Promise.resolve().then(() => { const next = structuredClone(workspace); change(next); return next; }) : writeLibrary(change);
-for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = icon(element.dataset.icon);
-document.querySelector('.capture-theme').innerHTML = `<button type="button" data-action="cycle-theme" aria-label="${tr("Apariencia")}" aria-haspopup="dialog">${icon('palette')}</button>`;
+for (const element of document.querySelectorAll('[data-icon]')) element.replaceChildren(uiFragment(icon(element.dataset.icon)));
+document.querySelector('.capture-theme').replaceChildren(uiFragment(`<button type="button" data-action="cycle-theme" aria-label="${tr("Apariencia")}" aria-haspopup="dialog">${icon('palette')}</button>`));
 setupTheme(document.body, (key, value) => {
   if(demo){if(value!==undefined)demoTheme=value;return demoTheme;}
   try {if(value!==undefined)localStorage.setItem(`enlaces:${key}`,value);return localStorage.getItem(`enlaces:${key}`);} catch {return undefined;}
@@ -63,6 +80,8 @@ function refreshCollections(selected = field('collection').value) {
   if(document.querySelector('#collection-popover').matches(':popover-open'))renderCollectionOptions();
   document.querySelector('#collection-name').textContent = current?.name || tr("Elige una colección");
   document.querySelector('#collection-count').textContent = current ? `${current.links.length} ${current.links.length===1?tr("enlace"):tr("enlaces")}` : '';
+  document.querySelector('#collection-trigger > span:first-child').replaceChildren(uiFragment(destinationIcon(current,space(),quickSave && !batch?.active)));
+  document.querySelector('#space-mark').replaceChildren(uiFragment(destinationIcon(null,space())));
   renderDestination();
   batch?.refresh();
 }
@@ -76,10 +95,10 @@ function renderCollectionOptions() {
     const button = document.createElement('button'); button.type = 'button'; button.dataset.collectionChoice = col.id;
     const selected = col.id === field('collection').value || (quickSave && col.id === inbox.collection?.id);
     button.setAttribute('role','option'); button.setAttribute('aria-selected',String(selected));
-    button.innerHTML = icon('collection');
+    button.replaceChildren(uiFragment(destinationIcon(col,space(),col.id===quickChoice)));
     const label = document.createElement('span'); label.textContent = col.name;
     const count = document.createElement('small'); count.textContent = col.links.length;
-    button.append(label,count); if (selected) button.insertAdjacentHTML('beforeend',icon('check'));
+    button.append(label,count); if (selected) button.append(uiFragment(icon('check')));
     return button;
   }));
   document.querySelector('[data-collection-more]')?.remove();
@@ -132,7 +151,7 @@ function renderTagSummary() {
   document.querySelector('#capture-tag-summary').replaceChildren(...names.slice(0,3).map((name,index) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'capture-tag';
     const label = document.createElement('span'); label.textContent = name.name || name;
-    button.setAttribute('aria-label',tr("Quitar etiqueta {0}", label.textContent)); button.append(label); button.insertAdjacentHTML('beforeend',icon('close'));
+    button.setAttribute('aria-label',tr("Quitar etiqueta {0}", label.textContent)); button.append(label); button.append(uiFragment(icon('close')));
     button.addEventListener('click',()=>{editor=mountTagEditor(document.querySelector('#capture-tags'),organization(),undefined,{selected:names.filter((_,i)=>i!==index)});renderTagSummary();});
     return button;
   }));
@@ -168,6 +187,7 @@ function applyEdit() {
   editing(false); error.hidden = true; void renderPage(); document.querySelector('#capture-submit').focus();
 }
 document.querySelector('#edit-apply').addEventListener('click',applyEdit);
+document.querySelector('#rename-page').onclick=()=>{editDraft={url:field('url').value,title:field('title').value};editing(true);field('title').focus();};
 document.querySelector('#edit-cancel').addEventListener('click',()=>{ if(editDraft){field('url').value=editDraft.url;field('title').value=editDraft.title;} editing(false);renderPage();document.querySelector('#capture-submit').focus(); });
 const collectionPopover = document.querySelector('#collection-popover');
 function positionPopover(element, anchor) {
@@ -205,6 +225,8 @@ function openCreate(kind) {
     const choice=form.querySelector('[name=collectionMode][value=new]');choice.checked=true;choice.dispatchEvent(new Event('change',{bubbles:true}));field('newCollectionName').focus();return;
   }
   createKind = kind;
+  createPanel.querySelector('.folder-tones')?.remove();
+  if(kind==='collection')createPanel.querySelector('#create-error').before(uiFragment(colorPicker()));
   collectionPopover.hidePopover();
   document.querySelector('#create-label').textContent = tr("Crear {0}", {organization:tr("organización"),space:tr("espacio"),collection:tr("colección")}[kind]);
   document.querySelector('#create-error').hidden=true;
@@ -221,6 +243,7 @@ document.querySelector('#create-confirm').addEventListener('click', async () => 
   if (busy) return;
   const orgId = field('organization').value, spaceId = field('space').value, collectionId = field('collection').value;
   const name = document.querySelector('#create-name').value;
+  const color=createPanel.querySelector('[name=tone]:checked')?.value;
   let created;
   lock(true); error.hidden = true;
   try {
@@ -236,7 +259,7 @@ document.querySelector('#create-confirm').addEventListener('click', async () => 
         } else {
           const target = findSpace(org, spaceId);
           if (!target) throw Object.assign(new Error(tr("El espacio ya no existe.")), { display: true });
-          created = makeCollection(checkedName(name, target.collections)); target.collections.push(created);
+          created = makeCollection(checkedName(name, target.collections)); created.color=color;target.collections.push(created);
         }
       }
     });
@@ -274,6 +297,7 @@ form.addEventListener('submit', async event => {
     showSaved();
     if (savingAlso) document.querySelector('#saved-destination').textContent = tr("Guardado también aquí. El enlace sigue en sus otras colecciones.");
     if (!demo) void requestPreview(fields.url).catch(()=>{});
+    if (!demo) void recordCollection(result.organizationId,result.collectionId,{privateContext:!!page?.incognito});
   } catch (problem) {
     showError(problem);
     if (!demo) { workspace = await readLibrary().catch(()=>workspace); duplicates?.refresh(); }
@@ -350,7 +374,8 @@ try {
   form.hidden = false;
   void renderPage();
   if (!field('url').value) {editDraft={url:'',title:''};editing(true);field('url').focus();}
-  batch = mountBatchCapture({api,demo,form,field,getWorkspace:()=>workspace,getOrganization:organization,showError,editing,onModeChange:active=>duplicates.refresh(active),
+
+  batch = mountBatchCapture({api,demo,form,field,getWorkspace:()=>workspace,getOrganization:organization,showError,editing,onModeChange:active=>{duplicates.refresh(active);},
     resetDestination: previous => {
       quickSave = previous?.collectionId === quickChoice;
       if(previous)refreshOrganizations(previous.organizationId,previous.spaceId,previous.collectionId);

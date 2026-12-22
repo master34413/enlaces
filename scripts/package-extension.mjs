@@ -16,8 +16,8 @@ let offset=0;
 const files=readdirSync(root,{recursive:true,withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>resolve(entry.parentPath,entry.name)).sort();
 if(!files.some(file=>relative(root,file)==='manifest.json')) throw new Error('Compile the extension first.');
 deepStrictEqual(JSON.parse(readFileSync(resolve(root,'manifest.json'))),expected);
-for (const asset of [expected.chrome_url_overrides.newtab, expected.action.default_popup, 'background.js',
-  ...Object.values(expected.icons), '_locales/en/messages.json', '_locales/es/messages.json', 'PRIVACY.md','LICENSE','LUCIDE-LICENSE','STREAM-PARSER-LICENSE.txt']) {
+for (const asset of [expected.chrome_url_overrides.newtab, expected.action.default_popup, 'capture-overlay.html', 'background.js',
+  ...Object.values(expected.icons), '_locales/en/messages.json', '_locales/es/messages.json', 'PRIVACY.md','LICENSE','LUCIDE-LICENSE','STREAM-PARSER-LICENSE.txt','DOMPURIFY-LICENSE.txt']) {
   if (!files.includes(resolve(root, asset))) throw new Error(`Missing: ${asset}`);
 }
 for(const file of files) {

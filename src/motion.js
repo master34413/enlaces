@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 export const motionEnabled = () => !reduced.matches && document.documentElement.dataset.input === 'pointer';
 export const motionMs = (token, fallback = 0) => motionEnabled()
@@ -42,12 +43,12 @@ export function swapIcon(button, svg, key) {
     slot.setAttribute('aria-hidden', 'true');
     slot.dataset.state = 'a';
     slot.dataset.iconName = key;
-    slot.innerHTML = `<span class="t-icon" data-icon="a">${svg}</span><span class="t-icon" data-icon="b"></span>`;
+    slot.replaceChildren(uiFragment(`<span class="t-icon" data-icon="a">${svg}</span><span class="t-icon" data-icon="b"></span>`));
     const previous = button.querySelector(':scope > svg');
     if (previous) previous.replaceWith(slot); else button.prepend(slot);
   } else if (slot.dataset.iconName !== key) {
     const next = slot.dataset.state === 'a' ? 'b' : 'a';
-    slot.querySelector(`[data-icon="${next}"]`).innerHTML = svg;
+    slot.querySelector(`[data-icon="${next}"]`).replaceChildren(uiFragment(svg));
     slot.dataset.iconName = key;
     slot.dataset.state = next;
   }

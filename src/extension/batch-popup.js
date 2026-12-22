@@ -1,4 +1,6 @@
+import {uiFragment} from '../ui-fragment.js';
 import { tr } from '../i18n.js';
+import { recordCollection } from '../collection-access.js';
 import { gecko } from './platform.js';
 import { bundledIcon, inlineIcon, rememberIcons } from '../local-icons.js';
 import { icon } from '../icons.js';
@@ -12,13 +14,13 @@ export function mountBatchCapture({ api, demo, form, field, getWorkspace, getOrg
   let pendingCommand, pageModeDestination, draft;
   const rowCache = new Map();
   let modeGeneration = 0;
-  form.insertAdjacentHTML('afterbegin', radioGroup('captureMode',tr("Qué guardar"), [['current',tr("Pestaña actual")],['window',tr("Guardar pestañas")]]));
+  form.prepend(uiFragment(radioGroup('captureMode',tr("Qué guardar"), [['current',tr("Pestaña actual")],['window',tr("Guardar pestañas")]])));
   const page = form.querySelector('.capture-page');
-  page.insertAdjacentHTML('afterend', `<section id="batch-summary" class="capture-page" hidden aria-label="${tr("Pestañas abiertas")}"><div class="batch-summary-actions"><strong id="batch-count"></strong><button type="button" id="batch-choose" aria-expanded="false" aria-controls="batch-list">${tr("Elegir pestañas")}</button></div><div role="status"><div id="batch-selection"></div><small id="batch-skips"></small></div><button type="button" id="batch-view-existing" hidden>${tr("Ver enlaces guardados →")}</button><div id="batch-list" hidden aria-label="${tr("Elegir pestañas")}"><div class="batch-picker-header"><button type="button" id="batch-back" aria-label="${tr("Volver sin cambiar selección")}">${tr("← Volver")}</button><h2>${tr("Elegir pestañas")}</h2><label class="capture-search"><span class="batch-search-icon" aria-hidden="true">${icon('search')}</span><input id="batch-search" type="search" aria-label="${tr("Buscar pestañas")}" placeholder="${tr("Buscar por título o dominio…")}" autocomplete="off"></label><div class="batch-list-tools"><button type="button" id="batch-all">${tr("Quitar selección")}</button><small id="batch-draft-count" role="status"></small></div></div><div id="batch-scroll"><div id="batch-rows"></div><p id="batch-empty" hidden>${tr("No hay pestañas que coincidan.")}</p><button type="button" id="batch-more" hidden>${tr("Mostrar 20 más")}</button></div><div class="batch-picker-footer"><small id="batch-help"></small><button type="button" class="button primary" id="batch-done">${tr("Usar pestañas")}</button></div></div></section>`);
+  page.after(uiFragment(`<section id="batch-summary" class="capture-page" hidden aria-label="${tr("Pestañas abiertas")}"><div class="batch-summary-actions"><strong id="batch-count"></strong><button type="button" id="batch-choose" aria-expanded="false" aria-controls="batch-list">${tr("Elegir pestañas")}</button></div><div role="status"><div id="batch-selection"></div><small id="batch-skips"></small></div><button type="button" id="batch-view-existing" hidden>${tr("Ver enlaces guardados →")}</button><div id="batch-list" hidden aria-label="${tr("Elegir pestañas")}"><div class="batch-picker-header"><button type="button" id="batch-back" aria-label="${tr("Volver sin cambiar selección")}">${tr("← Volver")}</button><h2>${tr("Elegir pestañas")}</h2><label class="capture-search"><span class="batch-search-icon" aria-hidden="true">${icon('search')}</span><input id="batch-search" type="search" aria-label="${tr("Buscar pestañas")}" placeholder="${tr("Buscar por título o dominio…")}" autocomplete="off"></label><div class="batch-list-tools"><button type="button" id="batch-all">${tr("Quitar selección")}</button><small id="batch-draft-count" role="status"></small></div></div><div id="batch-scroll"><div id="batch-rows"></div><p id="batch-empty" hidden>${tr("No hay pestañas que coincidan.")}</p><button type="button" id="batch-more" hidden>${tr("Mostrar 20 más")}</button></div><div class="batch-picker-footer"><small id="batch-help"></small><button type="button" class="button primary" id="batch-done">${tr("Usar pestañas")}</button></div></div></section>`));
   const collection = field('collection').closest('.field');
-  collection.insertAdjacentHTML('beforebegin', `<div id="batch-destination-mode" hidden><span class="batch-field-label">${tr("Colección")}</span>${radioGroup('collectionMode',tr("Tipo de colección"),[['existing',tr("Existente")],['new',tr("Nueva colección")]])}</div>`);
-  collection.insertAdjacentHTML('afterend', `<label id="batch-new-name" class="field" hidden><span>${tr("Nombre de la colección")}</span><input name="newCollectionName" maxlength="120" placeholder="${tr("Inspiración web")}" autocomplete="off"></label>`);
-  form.insertAdjacentHTML('beforeend', `<div id="batch-result" role="status" tabindex="-1" hidden><strong></strong><p></p><button type="button" class="button" id="batch-open">${tr("Ver colección")}</button></div>`);
+  collection.before(uiFragment(`<div id="batch-destination-mode" hidden><span class="batch-field-label">${tr("Colección")}</span>${radioGroup('collectionMode',tr("Tipo de colección"),[['existing',tr("Existente")],['new',tr("Nueva colección")]])}</div>`));
+  collection.after(uiFragment(`<label id="batch-new-name" class="field" hidden><span>${tr("Nombre de la colección")}</span><input name="newCollectionName" maxlength="120" placeholder="${tr("Inspiración web")}" autocomplete="off"></label>`));
+  form.append(uiFragment(`<div id="batch-result" role="status" tabindex="-1" hidden><strong></strong><p></p><button type="button" class="button" id="batch-open">${tr("Ver colección")}</button></div>`));
   const $ = selector => form.querySelector(selector);
   const summary = $('#batch-summary'), list = $('#batch-list'), submit = $('#capture-submit');
   const rows = $('#batch-rows');
@@ -170,6 +172,7 @@ export function mountBatchCapture({ api, demo, form, field, getWorkspace, getOrg
       await api.storage.local.set({[key()]:command});
       if (recoveredSnapshot) await api.storage.local.remove(recoveredSnapshot);
       const result = await send(command);
+      if (!demo && !api.extension?.inIncognitoContext && result.insertedIds.length) void recordCollection(result.organizationId,result.collectionId);
       if (gecko && !demo) {
         const saved = new Set(command.pages.map(page => page.url));
         await rememberIcons(chosen().filter(tab => saved.has(tab.url)), api);

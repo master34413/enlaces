@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr, languagePicker } from './i18n.js';
 import { icon } from './icons.js';
 import './welcome.css';
@@ -28,7 +29,7 @@ export function showWelcome(onClose) {
   guide.className='welcome';
   guide.setAttribute('aria-labelledby','profile-title');
   guide.setAttribute('aria-describedby','profile-location');
-  guide.innerHTML=`<form method="dialog"><header>
+  guide.replaceChildren(uiFragment(`<form method="dialog"><header>
     <strong><img src="/icons/icon-192.png" alt="" width="30" height="30">Organum</strong>
     ${languagePicker(true)}<button value="skip">${tr('Omitir guía')}${icon('close')}</button>
     </header><div class="guide-intro">
@@ -37,7 +38,7 @@ export function showWelcome(onClose) {
     <ol>${steps()}</ol><footer class="guide-footer"><div><strong>${tr('¿Ya tienes enlaces en Organum?')}</strong>
     <p>${tr('Trae tu biblioteca con un respaldo JSON.')}</p></div>
     <div class="guide-actions"><button value="import">${tr('Importar JSON')}</button>
-    <button value="start">${tr('Empezar')}</button></div></footer></form>`;
+    <button value="start">${tr('Empezar')}</button></div></footer></form>`));
   document.body.append(guide);
   guide.addEventListener('close',()=>{guide.remove();onClose(guide.returnValue);},{once:true});
   guide.showModal();

@@ -20,7 +20,7 @@ export function languagePicker(compact = false) {
 }
 
 // Translate the original HTML shell once, before app modules mount any saved content.
-if (typeof document !== 'undefined' && document.body && (document.querySelector('#app') || document.querySelector('#capture-form'))) {
+if (typeof document !== 'undefined' && document.body && (document.querySelector('#app') || document.querySelector('#capture-form') || document.querySelector('#launcher-query'))) {
   document.documentElement.lang = locale;
   document.title = tr(document.title);
   const description = document.querySelector('meta[name=description]');

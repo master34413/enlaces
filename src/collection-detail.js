@@ -1,3 +1,4 @@
+import {uiFragment} from './ui-fragment.js';
 import { tr, locale } from './i18n.js';
 import { icon } from './icons.js';
 import { domain, inboxId } from './library.js';
@@ -24,7 +25,7 @@ function linkRow(library, collection, link) {
     </div></article></li>`;
 }
 
-function linkCard(library, collection, link) {
+function linkCard(library, collection, link, space) {
   const note = [link.meta?.note, link.meta?.notes, link.meta?.description]
     .find(value => typeof value === 'string' && value.trim())?.trim().slice(0, 600) || '';
   const host = domain(link.url);
@@ -46,7 +47,7 @@ function linkCard(library, collection, link) {
         </a>
         ${iconButton(tr("Acciones de {0}", link.title), 'link-menu', link.id, 'more', `aria-haspopup="true" data-collection="${html(collection.id)}"`)}
         ${description && description !== link.title ? `<p class="link-card-notes" title="${html(description)}">${html(description)}</p>` : ''}
-        ${tagChips(library, link, collection.id)}
+        <div class="gallery-location-tags"><span class="gallery-location" tabindex="0" title="${html(space.name + ' / ' + collection.name)}" aria-label="${html(space.name + ' / ' + collection.name)}">${icon('folder')}<span>${html(space.name)} / ${html(collection.name)}</span></span>${tagChips(library, link, collection.id)}</div>
         <footer class="link-card-footer">${dragHandle('link', link.id, collection.id, tr("Mover {0}", link.title))}${timestamp}
           <div class="link-card-actions">${iconButton(tr("Copiar enlace de {0}", link.title), 'copy-link', link.id, 'copy', `data-collection="${html(collection.id)}"`)}
           ${outbound(link, tr("Abrir {0} en otra pestaña", link.title), 'icon-button')}${icon('arrow')}</a></div></footer>
@@ -93,7 +94,7 @@ export function renderCollectionDetail(main, library, current, { limit, query = 
   const visible = items.slice(0, limit);
   const scope = `${library.id}/${collection.id}`;
   const template = document.createElement('template');
-  template.innerHTML = heading(collection.name, `${quantity(items.length, tr("enlace"))}${filtered ? ` ${tr("de {0}", ordered.length)}` : ''} · ${space.name}`,
+  template.content.replaceChildren(uiFragment(heading(collection.name, `${quantity(items.length, tr("enlace"))}${filtered ? ` ${tr("de {0}", ordered.length)}` : ''} · ${space.name}`,
     (view === 'cards' && previewAvailable() && collection.links.some(l => !previewInfo(l.url)?.hasImage && previewOrigin(l.url))
       ? action(tr("Completar portadas"), 'preview-collection', {id:collection.id, image:'grid'}) : '') +
     action(tr("Añadir enlace"), 'quick-open', { id: collection.id, image: 'plus', style: 'primary' }) +
@@ -110,10 +111,10 @@ export function renderCollectionDetail(main, library, current, { limit, query = 
         <p>${filtered ? tr("Prueba otra etiqueta o cambia la búsqueda.") : tr("Pega una dirección web para guardar el primer enlace.")}</p>
         ${filtered ? action(tr("Limpiar filtros"), 'clear-collection-filters') : action(tr("Añadir enlace"), 'quick-open', { id: collection.id, image: 'plus', style: 'primary' })}
       </div>
-      <ul class="link-card-grid" data-detail-part="grid" aria-label="${tr("Enlaces guardados")}">${visible.map(link => view === 'list' ? linkRow(library, collection, link) : linkCard(library, collection, link)).join('')}</ul>
+      <ul class="link-card-grid" data-detail-part="grid" aria-label="${tr("Enlaces guardados")}">${visible.map(link => view === 'list' ? linkRow(library, collection, link) : linkCard(library, collection, link, space)).join('')}</ul>
       <footer class="collection-detail-pagination" data-detail-part="pagination"${items.length ? '' : ' hidden'}><span>${tr("Mostrando {0} de {1}", visible.length, quantity(items.length, tr("enlace")))}</span>${items.length > limit ? action(tr("Mostrar más enlaces"), 'more-links', { small: true }) : ''}</footer>
       <p class="collection-detail-help" data-detail-part="help"${!items.length || filtered ? ' hidden' : ''}>${tr("Arrastra desde el asa para cambiar el orden. También puedes mover el enlace desde su menú.")}</p>
-    </section>`;
+    </section>`));
   const next = template.content.querySelector('.collection-detail');
   const previous = main.querySelector('.collection-detail');
   if (previous?.dataset.scope === scope) {
