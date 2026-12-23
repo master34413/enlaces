@@ -12,7 +12,7 @@
   <a href="https://github.com/master34413/organum/releases/download/v1.19.0/organum-extension-1.19.0.zip"><img src="media/chrome.png" width="222" alt="Download Chrome ZIP"></a>
 </p>
 
-<p align="center"><a href="#installation">Installation</a> · <a href="#quick-save">Quick save</a> · <a href="#privacy">Privacy</a> · <a href="https://organum-kappa.vercel.app/">Website</a> · <a href="README.es.md">Español</a></p>
+<p align="center"><a href="#installation">Installation</a> · <a href="#quick-save">Quick save</a> · <a href="#privacy">Privacy</a> · <a href="https://getorganum.vercel.app/">Website</a> · <a href="README.es.md">Español</a></p>
 
 <p align="center">
   <a href="https://github.com/master34413/organum/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/master34413/organum/actions/workflows/ci.yml/badge.svg?branch=main"></a>
