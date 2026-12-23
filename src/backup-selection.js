@@ -39,7 +39,7 @@ function subset(source, i, keys) {
       l.tagNames?.forEach(n=>names.add(n));
     }
   }
-  return {...source,spaces,tags:(source.tags||[]).filter(t=>tags.has(t.id)||names.has(t.name)),
+  return {...source,archive:undefined,spaces,tags:(source.tags||[]).filter(t=>tags.has(t.id)||names.has(t.name)),
     pinnedLinkIds:source.pinnedLinkIds?.filter(id=>links.has(id)),
     pinnedItems:source.pinnedItems?.filter(p=>(p.type==='collection'?collections:links).has(p.id)),
     warnings:source.warnings?.filter(o=>!o.branch || keys.has(i+'/'+o.branch[0]) || keys.has(i+'/'+o.branch.join('/'))),

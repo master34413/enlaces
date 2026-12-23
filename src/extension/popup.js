@@ -1,3 +1,4 @@
+import {snapshot,storeShot} from './shots.js';
 import {uiFragment} from '../ui-fragment.js';
 import { tr } from '../i18n.js';
 import { setupShortcutSettings, launchCollections } from '../shortcut-settings.js';
@@ -296,7 +297,10 @@ form.addEventListener('submit', async event => {
     if (sessionKey) await api.storage.session.remove(sessionKey).catch(() => {});
     showSaved();
     if (savingAlso) document.querySelector('#saved-destination').textContent = tr("Guardado también aquí. El enlace sigue en sus otras colecciones.");
-    if (!demo) void requestPreview(fields.url).catch(()=>{});
+    if (!demo && !page?.incognito) {
+      const shot=page?.url===fields.url?snapshot(page).catch(()=>null):null;
+      void requestPreview(fields.url).then(async()=>storeShot(fields.url,await shot)).catch(()=>{});
+    }
     if (!demo) void recordCollection(result.organizationId,result.collectionId,{privateContext:!!page?.incognito});
   } catch (problem) {
     showError(problem);

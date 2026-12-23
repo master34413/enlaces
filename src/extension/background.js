@@ -89,7 +89,7 @@ api.contextMenus.onClicked.addListener((info,tab)=>{
     await openPageCapture(tab,{url,linkUrl:info.linkUrl,destination});
   }).catch(()=>void api.tabs.create({url:api.runtime.getURL('popup.html?capture=expired')}));
 });
-import './preview-worker.js';
+import {autoPreview} from './preview-worker.js';
 import { captureRequest, commitCaptureRequest, cleanCaptureRequests } from '../storage.js';
 import { captureBatch, validateBatchCommand } from './batch-capture.js';
 
@@ -127,6 +127,13 @@ api.runtime.onMessage.addListener((message, sender, respond) => {
     const command = validateBatchCommand(message.command);
     await captureRequest(command.requestId, command);
     const result = await commitCaptureRequest(command.requestId, captureBatch);
+    if(!sender.tab?.incognito&&!api.extension?.inIncognitoContext){
+      void api.storage.local.get('autoCovers').then(async prefs=>{
+        if(!prefs.autoCovers)return;
+        const urls=[...new Set(command.pages.map(page=>page.url))];
+        for(let i=0;i<urls.length;i+=3)await Promise.allSettled(urls.slice(i,i+3).map(autoPreview));
+      }).catch(()=>{});
+    }
     const channel = new BroadcastChannel('enlaces-library'); channel.postMessage('updated'); channel.close();
     void api.storage.local.get(null).then(records => cleanCaptureRequests(Object.entries(records)
       .filter(([key])=>key.startsWith('organum:batch:')).map(([,value])=>value.requestId))).catch(() => {});

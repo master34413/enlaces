@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://addons.mozilla.org/firefox/addon/7787aee87d084975832d/"><img src="media/firefox.png" width="222" alt="Add to Firefox"></a>
-  <a href="https://github.com/master34413/organum/releases/download/v1.18.0/organum-extension-1.18.0.zip"><img src="media/chrome.png" width="222" alt="Download Chrome ZIP"></a>
+  <a href="https://github.com/master34413/organum/releases/download/v1.19.0/organum-extension-1.19.0.zip"><img src="media/chrome.png" width="222" alt="Download Chrome ZIP"></a>
 </p>
 
 <p align="center"><a href="#installation">Installation</a> · <a href="#quick-save">Quick save</a> · <a href="#privacy">Privacy</a> · <a href="https://organum-kappa.vercel.app/">Website</a> · <a href="README.es.md">Español</a></p>

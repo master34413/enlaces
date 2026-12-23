@@ -31,7 +31,7 @@ export function videoCover(url) {
   return /^[\w-]{11}$/.test(id || '') ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '';
 }
 
-export function previewMetadata(html, pageUrl) {
+export function previewMetadata(html, pageUrl, images = []) {
   const source = html.slice(0, 1024 * 1024).replace(/<!--[\s\S]*?-->|<(script|style|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   const meta = new Map();
   for (const tag of source.match(/<(?:meta|link)\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi) || []) {
@@ -45,8 +45,37 @@ export function previewMetadata(html, pageUrl) {
     if (['image','thumbnailurl','image_src'].includes(key) && attrs.get('href')) attrs.set('content',attrs.get('href'));
     if (key !== 'favicon' && !meta.has(key) && attrs.get('content')) meta.set(key, attrs.get('content'));
   }
+  const alternatives=[];
+  for(const match of html.slice(0,1048576).matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
+    try{
+      const data=JSON.parse(match[1]);
+      for(const entry of [data].flat().concat(Array.isArray(data?.['@graph'])?data['@graph']:[])){
+        for(const item of [entry?.image,entry?.thumbnailUrl,entry?.primaryImageOfPage].flat()){
+          const raw=typeof item==='string'?item:item?.url||item?.contentUrl;
+          if(typeof raw==='string'&&raw.trim())alternatives.push(publicPreviewUrl(raw,pageUrl));
+        }
+      }
+    }catch{}
+  }
   const candidates = ['og:image:secure_url','og:image','og:image:url','twitter:image','twitter:image:src','image_src','image','thumbnailurl'];
-  const image = candidates.map(key => publicPreviewUrl(meta.get(key) || '', pageUrl)).find((url, i) => meta.has(candidates[i]) && meta.get(candidates[i]).trim() && url) || videoCover(pageUrl);
+  const social=candidates.map(key=>meta.get(key)?.trim()).filter(Boolean).map(raw=>publicPreviewUrl(raw,pageUrl));
+  const ordered=[...new Set([...social,videoCover(pageUrl),...alternatives,mainImage(source,pageUrl)].filter(Boolean))];
+  images.push(...ordered.slice(0,4));
+  const image=ordered[0]||'';
   const title = (meta.get('og:title') || meta.get('twitter:title') || decode(source.match(/<title\b[^>]*>([^<]*)<\/title>/i)?.[1] || '')).replace(/\s+/g,' ').trim().slice(0, 500);
   return { ...(meta.get('favicon') ? {favicon:meta.get('favicon')} : {}), ...(title ? {title} : {}), image, description: (meta.get('og:description') || meta.get('description') || meta.get('twitter:description') || '').trim().slice(0, 280) };
+}
+
+function mainImage(source,url){
+  const area=source.match(/<(?:article|main)\b[^>]*>([\s\S]*?)<\/(?:article|main)>/i)?.[1]||source;
+  for(const [tag] of area.matchAll(/<img\b[^>]{1,3000}>/gi)){
+    if(/logo|avatar|advert|banner|pixel|tracking|icon|sprite/i.test(tag))continue;
+    const attr=name=>tag.match(new RegExp('\\s'+name+'\\s*=\\s*["\x27]([^"\x27]+)','i'))?.[1];
+    const src=attr('data-src')||attr('src');
+    if(src && (Number(attr('width'))>=320 && Number(attr('height'))>=160 || /hero|featured|cover/i.test(tag))){
+      const image=publicPreviewUrl(src.replaceAll('&amp;','&'),url);
+      if(image)return image;
+    }
+  }
+  return '';
 }

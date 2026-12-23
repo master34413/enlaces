@@ -1,6 +1,6 @@
 let connection;
-const maxBytes = 32 * 1024 * 1024;
-const maxItems = 160;
+const maxBytes = 150 * 1024 * 1024;
+const maxItems = 3000;
 function connect() {
   return connection ||= new Promise((resolve, reject) => {
     const request = indexedDB.open('enlaces-previews', 1);
@@ -49,4 +49,16 @@ export async function savePreview(record) {
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error);
   });
+}
+
+export async function clearPreviews(){
+  const db=await connect();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('images','readwrite');
+    tx.objectStore('images').clear();
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(tx.error);
+  });
+  const channel=new BroadcastChannel('enlaces-previews');
+  channel.postMessage({clear:true});channel.close();
 }

@@ -15,7 +15,7 @@
 :root .compact-tags .tag-chip[data-tag-color]{font-size:10px}
 .compact-tags :is(.more-tags,.tag-count){background:transparent;border:0;color:var(--muted);box-shadow:none;font-weight:500}
 @media(hover:hover){:root .tag-chip[data-tag-color]:hover{background:var(--tag-hover);border-color:transparent}}
-.tag-catalog-row[data-tag-color]>a>svg{color:var(--tag-ink);background:var(--tag-bg);border-radius:6px;padding:3px;box-sizing:content-box}
+.tag-catalog-row[data-tag-color]>svg{color:var(--tag-ink);background:var(--tag-bg);border-radius:6px;padding:3px;box-sizing:content-box}
 @media(pointer:coarse){:root .tag-chip[data-tag-color],:root .collection-card .compact-tags .tag-chip[data-tag-color]{min-block-size:32px}}
 @media(forced-colors:active){:root .tag-chip[data-tag-color]{border:1px solid ButtonText;background:Canvas;color:LinkText}:root .tag-chip[data-tag-color]::before{background:currentColor}}
 

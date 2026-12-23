@@ -82,7 +82,7 @@ try{
   await page.locator('[data-org-action=clear]').click();
 
   await page.locator('.organizer-row [data-action=link-menu]').first().click();
-  assert.deepEqual((await page.locator('#action-menu button').allTextContents()).map(text=>text.trim()),['Mover a colección…','Copiar enlace','Color de fondo','Completar información','Desanclar','Editar etiquetas…','Editar enlace…','Eliminar enlace…']);
+  assert.deepEqual((await page.locator('#action-menu button').allTextContents()).map(text=>text.trim()),['Mover a colección…','Copiar enlace','Color de fondo','Actualizar vista previa','Desanclar','Editar etiquetas…','Editar enlace…','Archivar enlace','Eliminar enlace…']);
   await page.locator('#action-menu [data-action=move-pending]').click();await page.locator('.organizer-dialog[open]').waitFor();
   await page.locator('.organizer-dialog [name=organization]').selectOption('work');await page.locator('[name=destination]').first().check();
   assert.match(await page.locator('.organizer-move-note').textContent(),/anclados/);

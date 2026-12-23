@@ -56,7 +56,7 @@ if(label!=='before') {
   assert.equal(await page.locator('.collection-card').first().locator('[data-quick-slot]').count(),1);
   assert.equal(await page.evaluate(refs=>refs.every(image=>image.isConnected),otherImages),true);
   await page.goto('http://127.0.0.1:4179/#org/layout-fixture/tags');
-  await page.locator('[data-action="tag-filter"][data-id="unused"]').click();
+  await page.locator('[data-action="tag-order"]').click();
   assert.deepEqual(errors,[],'Unexpected browser errors');
   Object.assign(result,{draftPreserved:true,draftAfterPaginationPreserved:true,scrollPreserved:true,globalFoldPreservedImages:true,lazyBodyExpanded:true});
 }

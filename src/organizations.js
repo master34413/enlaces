@@ -74,7 +74,7 @@ export function readOrganizationRoute(hash, workspace, preferredId) {
   }
   const valid = (!requested || requested === organization.id) && ownsView(organization);
   return valid ? { orgId: organization.id, kind, id } :
-    { orgId: organization.id, ...(kind === 'activity' ? {id: /^[0-9]{4}-[0-9]{2}-[0-9]{2}~[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(id) || id === 'unknown' ? id : ''} : {}), kind: ['import', 'tags', 'untagged', 'later', 'dashboard', 'spaces', 'collections', 'activity'].includes(kind) ? kind : 'all' };
+    { orgId: organization.id, ...(kind === 'activity' ? {id: /^[0-9]{4}-[0-9]{2}-[0-9]{2}~[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(id) || id === 'unknown' ? id : ''} : {}), kind: ['archive','import', 'tags', 'untagged', 'later', 'dashboard', 'spaces', 'collections', 'activity'].includes(kind) ? kind : 'all' };
 }
 
 export function exportWorkspace(workspace) {

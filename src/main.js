@@ -1,3 +1,7 @@
+import {archivePage} from './archive-view.js';
+import {archiveItem,restoreItem} from './archive.js';
+const archiveDefault=()=>({type:'link',search:'',space:'',oldest:false});
+let archiveState=archiveDefault();
 import {uiFragment} from './ui-fragment.js';
 import { validSpaceColor } from './space-colors.js';
 import { folderPalette } from './views.js';
@@ -15,6 +19,7 @@ import './collection-features.css';
 import './collection-detail.css';
 import './collection-colors.css';
 import './motion.css';
+import './directories.css';
 import { setupMotion, showToast, hideToast } from './motion.js';
 import { setupPwa } from './pwa.js';
 import { setupFavicons } from './favicons.js';
@@ -96,11 +101,20 @@ let toastDuration = 4500;
 let ready = false;
 const commandSearch = setupCommandSearch({ getWorkspace: () => workspace, getActiveId: () => library.id,
   navigate, activateOrganization, canOpen: () => ready && !document.querySelector('dialog[open]') });
-watchPreviews(() => { if (ready) renderContent(); });
+let previewRefresh;
+watchPreviews(function refreshGallery(){
+  clearTimeout(previewRefresh);
+  if(!ready || route.kind!=='collection')return;
+  if(menu.matches(':popover-open')||document.querySelector('dialog[open], #quick-form')){
+    previewRefresh=setTimeout(refreshGallery,300);
+    return;
+  }
+  renderContent();
+});
 let menuTrigger;
 let pointerMenuToggle;
 let tagEditor;
-let tagFilter = 'all';
+let tagState={};
 let collectionTagFilter = '';
 const collapsed = new Set();
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('enlaces-library') : null;
@@ -290,14 +304,15 @@ function renderContentNow() {
   main.querySelector('.library-filter')?.remove();
   if (route.kind === 'dashboard') renderDashboard(main, library, workspace.revision);
   else if (['spaces','collections'].includes(route.kind)) main.replaceChildren(uiFragment(dashboardDirectory(library,route.kind,limit)));
+  else if(route.kind==='archive')main.replaceChildren(uiFragment(archivePage(library,archiveState,limit)));
   else if (route.kind === 'later') organizer.render(main);
-  else if (route.kind === 'tags') main.replaceChildren(uiFragment(tagsPage(library, query, tagFilter, limit)));
+  else if (route.kind === 'tags') main.replaceChildren(uiFragment(tagsPage(library, query, limit,tagState)));
   else if (route.kind === 'collection' && findCollection(library, route.id)) renderCollectionDetail(main, library, findCollection(library, route.id), { limit, query, tagId: collectionTagFilter, view: preference('collection-view') });
   else if (query.trim()) main.replaceChildren(uiFragment(listPage(library, route, query, limit)));
   else if (route.kind === 'import') main.replaceChildren(uiFragment(importPage()));
   else if (route.kind === 'space') renderSpacePage(main, findSpace(library, route.id), collapsed, library.id, limit, library, spaceView(),rowPages.get(viewKey()));
   else main.replaceChildren(uiFragment(listPage(library, route, '', limit)));
-  if (['tags', 'tag', 'untagged'].includes(route.kind)) {
+  if (['tag', 'untagged'].includes(route.kind)) {
     main.querySelector('.heading')?.after(uiFragment(`<label class="library-filter">${icon('search')}<input id="library-filter" type="search" aria-label="${tr("Filtrar esta vista")}" placeholder="${tr("Filtrar esta vista…")}" value="${html(query)}"></label>`));
   }
   document.title = `${main.querySelector('h1').textContent} · ${library.name} · Organum`;
@@ -317,12 +332,6 @@ function notify(message, reverse = null) {
   undo = reverse;
   announcer.textContent = message;
   toast.replaceChildren(uiFragment(`<span>${html(message)}</span>${reverse ? action(tr("Deshacer"), 'undo', { style: 'quiet', small: true }) : ''}<button type="button" class="icon-button" data-action="dismiss-toast" aria-label="${tr("Cerrar aviso")}">${icon('close')}</button>`));
-  if (reverse?.change?.kind === 'quick-add' && previewAvailable()) {
-    const item = getLink(library, reverse.change.id, reverse.change.collectionId);
-    if (item && previewOrigin(item.link.url) && !previewInfo(item.link.url)) {
-      toast.querySelector('[data-action=undo]').before(uiFragment(action(tr("Completar información"), 'update-preview', {id:item.link.id,style:'quiet',small:true})));
-    }
-  }
   showToast(toast);
   toastDuration = reverse ? 8000 : 4500;
   scheduleToastDismissal();
@@ -426,12 +435,14 @@ function showMenu(button, kind) {
     [pinnedEntries(library).some(({link})=>link?.id===id)?tr("Desanclar"):tr("Anclar en accesos rápidos"),'toggle-pin',pinnedEntries(library).some(({link})=>link?.id===id)?'pinOff':'pin'],
     [tr("Editar etiquetas…"),'edit-tags','tags'],[tr("Editar enlace…"),'edit-link','pencil'],[tr("Eliminar enlace…"),'delete-link','trash'],
   ];
-  if (kind === 'collection' && previewAvailable() && findCollection(library,id)?.collection.links.length) {
-    entries.collection.splice(2, 0, [tr("Completar información pendiente"), 'preview-collection', 'download']);
-  }
   if (kind === 'link') {
     entries.link.splice(2, 0, [tr("Color de fondo"), 'link-color', 'palette'],
-      ...(previewAvailable() ? [[tr("Completar información"), 'update-preview', 'download']] : []));
+      ...(previewAvailable() ? [[tr("Actualizar vista previa"), 'update-preview', 'download']] : []));
+  }
+  if(kind==='link'||kind==='collection'){
+    const found=kind==='collection'&&findCollection(library,id);
+    if(!found||(!isLater(found.collection)&&id!==inboxId(found.space.id)))
+      entries[kind].splice(-1,0,[kind==='link'?tr('Archivar enlace'):tr('Archivar colección'),'archive-'+kind,'archive']);
   }
   menuTrigger = button;
   menu.dataset.collection = collection || '';
@@ -669,9 +680,10 @@ function openForm(kind, id, context, trigger) {
   const commonDestination = (searchable = false) => destinationFields(library, space, collection, { searchable });
   const linkFields = () => textField(tr("Dirección web"), 'url', {
     value: link?.url, placeholder: 'https://ejemplo.com/articulo', type: 'url', autofocus: true,
-  }) + textField(tr("Título (opcional)"), 'title', { value: link?.title, hint: tr("Si lo dejas vacío, se mostrará el dominio.") }) +
+  }) + textField(tr("Título (opcional)"), 'linkTitle', { value: link?.title, hint: tr("Si lo dejas vacío, se mostrará el dominio.") }) +
     '<div class="link-destination">' + commonDestination() + '</div><div id="tag-editor" class="tag-editor"></div>';
-  const nameField = (value, placeholder) => textField(tr("Nombre"), 'name', { value, placeholder, autofocus: true });
+  // Avoid name and title as field keys: the sanitizer removes DOM property collisions in Gecko.
+  const nameField = (value, placeholder) => textField(tr("Nombre"), 'itemName', { value, placeholder, autofocus: true });
   const tagColorField = (tag) => `<label class="field">${tr("Color de etiqueta")}<select name="tagColor">${Object.entries(tagColors).map(([key, label]) => `<option value="${key}"${key === tagColor(tag || { name: '' }) ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
   let contents;
   switch (kind) {
@@ -688,7 +700,7 @@ function openForm(kind, id, context, trigger) {
       break;
     case 'create-org':
       contents = dialogFrame(tr("Crear organización"), tr("Empieza con un espacio Personal. Puedes añadir más espacios después."),
-        textField(tr("Nombre de la organización"), 'name', { placeholder: tr("Proyectos"), autofocus: true }), tr("Crear organización"));
+        textField(tr("Nombre de la organización"), 'itemName', { placeholder: tr("Proyectos"), autofocus: true }), tr("Crear organización"));
       break;
     case 'add-link':
       contents = dialogFrame(tr("Añadir enlace"), library.name,
@@ -741,7 +753,7 @@ function openForm(kind, id, context, trigger) {
     case 'move-collection':
       contents = dialogFrame(tr("Mover colección"), tr("Sus enlaces se moverán con ella y conservarán su orden."),
         `<div class="form-context"><strong>${html(collection.name)}</strong><small>${tr("Ahora en {0}", html(space.name))}</small></div>` +
-        destinationFields(library, space, null, { onlySpace: true, searchable: true }) + textField(tr("Nombre en destino"), 'name', { value: collection.name }) + `<details><summary>${tr("Crear espacio de destino")}</summary>` + textField(tr("Nombre del nuevo espacio"), 'newSpace') + '</details>', tr("Mover colección"));
+        destinationFields(library, space, null, { onlySpace: true, searchable: true }) + textField(tr("Nombre en destino"), 'itemName', { value: collection.name }) + `<details><summary>${tr("Crear espacio de destino")}</summary>` + textField(tr("Nombre del nuevo espacio"), 'newSpace') + '</details>', tr("Mover colección"));
       break;
     case 'convert-collection':
       contents = dialogFrame(tr("Convertir en espacio"), tr("Esta colección dejará de aparecer en {0}. Sus {1} enlaces irán a Sin clasificar dentro del nuevo espacio, conservando títulos, etiquetas y orden.", space.name, collection.links.length), nameField(collection.name) + `<p>${tr("La conversión se puede deshacer mientras el nuevo espacio no haya cambiado.")}</p>`, tr("Convertir en espacio"));
@@ -806,14 +818,14 @@ function saveLink(current, fields, kind, id, context) {
   if (kind === 'move-link' && to.collection.id === from.collection.id) throw domainError(tr("Elige una colección distinta."));
   const url = kind === 'move-link' ? from.link.url : quickUrl(fields.url);
   if (!url) throw domainError(tr("Introduce una URL completa que empiece por https:// o http://."));
-  const title = kind === 'move-link' ? from.link.title : text(fields.title) || domain(url);
+  const title = kind === 'move-link' ? from.link.title : text(fields.linkTitle) || domain(url);
   const duplicate = to.collection.links.some((link) =>
     link.id !== id && new URL(link.url).href === new URL(url).href);
   if (duplicate && (to.collection.id !== from?.collection.id || from.link.url !== url)) {
     throw domainError(tr("Esta URL ya está en la colección. Elige otra colección o edita el enlace guardado."));
   }
   const link = { ...(from?.link || { id: newId(), createdAt: new Date().toISOString(), dateSource: 'captured' }), url, title };
-  if (kind !== 'move-link') link.autoTitle = !text(fields.title);
+  if (kind !== 'move-link') link.autoTitle = !text(fields.linkTitle);
   if (kind !== 'move-link') assignTagNames(current, link, fields.tagNames || []);
   if (from) {
     const index = from.collection.links.indexOf(from.link);
@@ -848,19 +860,19 @@ function saveFolder(current, fields, kind, id) {
   const selected = findSpace(current, fields.space);
   if(kind==='delete-space'&&space?.collections.some(isLater))throw domainError(tr("Este espacio contiene Organizar después. Mueve esa colección a otro espacio antes de eliminarlo."));
   if (kind === 'create-space') {
-    const added = makeSpace(requiredName(fields.name, current.spaces));
+    const added = makeSpace(requiredName(fields.itemName, current.spaces));
     current.spaces.push(added);
     return { route: ['space', added.id], message: tr("Espacio creado.") };
   }
   if (kind === 'create-collection') {
     if (!selected) throw domainError(tr("Selecciona un espacio."));
-    const added = makeCollection(requiredName(fields.name, selected.collections));
+    const added = makeCollection(requiredName(fields.itemName, selected.collections));
     selected.collections.push(added);
     return { route: ['space', selected.id], message: tr("Colección creada.") };
   }
   if (!space) throw domainError(tr("El espacio ya no está disponible."));
   if (kind === 'rename-space' && space.id !== PERSONAL) {
-    space.name = requiredName(fields.name, current.spaces, space.id);
+    space.name = requiredName(fields.itemName, current.spaces, space.id);
     return { message: tr("Nombre guardado.") };
   }
   if (kind === 'delete-space' && space.id !== PERSONAL) {
@@ -872,13 +884,13 @@ function saveFolder(current, fields, kind, id) {
   }
   if (!collection || collection.id === inboxId(space.id)) throw domainError(tr("La colección no se puede cambiar."));
   if (kind === 'rename-collection') {
-    collection.name = requiredName(fields.name, space.collections, collection.id);
+    collection.name = requiredName(fields.itemName, space.collections, collection.id);
     return { message: tr("Nombre guardado.") };
   }
   if (kind === 'move-collection') {
     let destinationSpace = selected;
     if (text(fields.newSpace)) { destinationSpace = makeSpace(checkedName(fields.newSpace, current.spaces)); current.spaces.push(destinationSpace); }
-    const change = moveCollection(current, id, destinationSpace?.id, fields.name);
+    const change = moveCollection(current, id, destinationSpace?.id, fields.itemName);
     return { route: ['space', destinationSpace.id], message: tr("Colección movida a {0}.", destinationSpace.name), reverse: { kind: 'collection-command', change } };
   } else {
     findCollection(current, inboxId(space.id)).collection.links.push(...collection.links);
@@ -896,7 +908,7 @@ async function submitForm(event) {
   const fields = Object.fromEntries(new FormData(event.target));
   const submit = dialog.querySelector('[type=submit]');
   const error = dialog.querySelector('#form-error');
-  const nameInput = kind === 'create-org' ? event.target.elements.name : kind === 'add-link' ? event.target.elements.url : null;
+  const nameInput = event.target.elements.namedItem('itemName') ?? (kind === 'add-link' ? event.target.elements.url : null);
   nameInput?.removeAttribute('aria-invalid');
   nameInput?.removeAttribute('aria-describedby');
   error.hidden = true;
@@ -906,7 +918,7 @@ async function submitForm(event) {
     if (kind === 'create-org') {
       let added;
       await commitWorkspace((current) => {
-        const name = text(fields.name);
+        const name = text(fields.itemName);
         if (!name) throw domainError(tr("Escribe un nombre para la organización."));
         if (name.length > 80) throw domainError(tr("Usa un nombre de hasta 80 caracteres."));
         if (current.organizations.some((item) => nameKey(item.name) === nameKey(name))) {
@@ -923,18 +935,18 @@ async function submitForm(event) {
     let result;
     await commit((current) => {
       if (kind === 'create-tag') {
-        const tag = createTag(current, fields.name);
+        const tag = createTag(current, fields.itemName);
         tag.color = Object.hasOwn(tagColors, fields.tagColor) ? fields.tagColor : tagColor(tag);
         result = { route: ['tag', tag.id], message: tr("Etiqueta creada.") };
       } else if (kind === 'rename-tag') {
-        renameTag(current, id, fields.name);
+        renameTag(current, id, fields.itemName);
         if (Object.hasOwn(tagColors, fields.tagColor)) findTag(current, id).color = fields.tagColor;
         result = { message: tr("Etiqueta renombrada.") };
       } else if (kind === 'delete-tag') {
         const change = removeTag(current, id);
         result = { route: ['tags'], message: tr("Etiqueta eliminada."), reverse: { kind: 'tag', change } };
       } else if (kind === 'convert-collection') {
-        const change = convertCollection(current, id, fields.name);
+        const change = convertCollection(current, id, fields.itemName);
         result = { route: ['space', change.addedId], message: tr("Espacio creado. Enlaces trasladados a Sin clasificar."), reverse: { kind: 'collection-command', change } };
       } else if (kind === 'sort-collection' || kind === 'color-collection') {
         const collection = findCollection(current, id)?.collection;
@@ -1008,6 +1020,14 @@ async function deleteLink(id, context) {
 async function undoChange() {
   const change = undo;
   if (!change) return;
+  if(change.kind==='archive'){
+    if(await commit(org=>{
+      if(org.id!==change.orgId)throw domainError(tr('El destino cambió. Vuelve a elegirlo.'));
+      restoreItem(org,change.key);
+      if(JSON.stringify(pinRefs(org))===JSON.stringify(change.after))savePins(org,change.pins);
+    }))notify(tr('Elemento restaurado.'));
+    return;
+  }
   if(change.kind==='pending-batch'){
     if(await commitWorkspace(current=>undoPending(current,change)))notify(tr("Movimiento deshecho."));
     return;
@@ -1200,7 +1220,15 @@ document.addEventListener('click', async (event) => {
         document.querySelector(`[data-action="set-collection-view"][data-id="${id}"]`)?.focus({ preventScroll: true });
         break;
       case 'activate-org': activateOrganization(id); break;
-      case 'tag-filter': tagFilter = id; limit = 60; renderContent(); restoreControl('tag-filter', id); break;
+      case 'tag-order':
+        tagState.alpha=!tagState.alpha;renderContent();restoreControl('tag-order');break;
+      case 'remove-filter':
+        tagState.ids=tagState.ids.filter(value=>value!==id);
+        renderContent();
+        (app.querySelector('[data-action="remove-filter"]') ?? app.querySelector('#library-filter'))?.focus();
+        break;
+      case 'tag-reset':
+        tagState.ids=[];query='';limit=60;renderContent();app.querySelector('#library-filter')?.focus();break;
       case 'clear-collection-filters':
         collectionTagFilter = ''; query = ''; limit = 60;
         document.querySelector('#search').value = '';
@@ -1243,13 +1271,35 @@ document.addEventListener('click', async (event) => {
       }
       case 'collection-menu': showMenu(target, 'collection'); break;
       case 'space-menu': showMenu(target, 'space'); break;
-      case 'delete-link': await deleteLink(id, context); break;
-      case 'preview-collection': {
-        const pending = findCollection(library,id)?.collection.links.filter(l => !previewInfo(l.url)?.hasImage) || [];
-        if (pending.length) previewSelection(pending,trigger);
-        else notify(tr("Todas las portadas están disponibles."));
+      case 'archive-link':
+      case 'archive-collection': {
+        const type=operation==='archive-link'?'link':'collection';
+        let change;
+        if(await commit(org=>{change=archiveItem(org,type,id)})){
+          notify(type==='link'?tr('Enlace archivado.'):tr('Colección archivada.'),change);
+        }
         break;
       }
+      case 'archive-tab': archiveState.type=id;archiveState.restore=null;limit=60;renderContent();break;
+      case 'archive-reset': archiveState.days=archiveState.space=archiveState.search='';renderContent();break;
+      case 'archive-order': archiveState.oldest=!archiveState.oldest;renderContent();break;
+      case 'restore-cancel':archiveState.restore=null;renderContent();break;
+      case 'restore-selected':
+      case 'restore-confirm':
+      case 'restore-item': {
+        const keys=id?[id]:[...app.querySelectorAll('[data-archived]:checked')].map(n=>n.dataset.archived);
+        if(!keys.length){notify(tr('Selecciona al menos un elemento.'));break}
+        const dest=operation==='restore-confirm'?document.querySelector('#restore-target')?.value:null;
+        const missing=library.archive.find(e=>keys.includes(e.key)&&(e.type==='link'?
+          !findCollection(library,e.collectionId)||findCollection(library,e.collectionId).collection.links.some(l=>l.url===e.item.url):!findSpace(library,e.spaceId)));
+        if(missing&&!dest){
+          archiveState.restore=missing.key;renderContent();document.querySelector('#restore-target')?.focus();break;
+        }
+        archiveState.restore=null;
+        if(await commit(org=>{for(const key of keys)restoreItem(org,key,dest)}))notify(tr('Restauración completada.'));
+        break;
+      }
+      case 'delete-link': await deleteLink(id, context); break;
       case 'update-preview': {
         const item = getLink(library, id, context);
         if (item) previewSelection([item.link],trigger);
@@ -1317,6 +1367,11 @@ document.addEventListener('input', (event) => {
     select.replaceChildren(uiFragment(source.filter((entry) => entry.id === selected || entry.name.toLocaleLowerCase('es').includes(needle)).map((entry) => `<option value="${html(entry.id)}"${entry.id === selected ? ' selected' : ''}>${html(entry.name)}</option>`).join('')));
     return;
   }
+  if(event.target.id==='archive-search'){
+    const cursor=event.target.selectionStart;
+    archiveState.search=event.target.value;renderContent();
+    const input=document.querySelector('#archive-search');input?.focus();input?.setSelectionRange(cursor,cursor);return;
+  }
   if (event.target.id !== 'library-filter' || !ready) return;
   const cursor = event.target.selectionStart;
   query = event.target.value;
@@ -1328,6 +1383,26 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
+  if(event.target.id==='archive-days'){archiveState.days=event.target.value;renderContent();return}
+  if(event.target.id==='archive-space'){archiveState.space=event.target.value;renderContent();return}
+  if(event.target.matches('[data-archived]')){
+    const boxes=app.querySelectorAll('[data-archived]');
+    const count=app.querySelectorAll('[data-archived]:checked').length;
+    const master=app.querySelector('#archive-all');master.checked=count===boxes.length;master.indeterminate=count>0&&count<boxes.length;
+  }
+  if(event.target.id==='archive-all')for(const node of app.querySelectorAll('[data-archived]'))node.checked=event.target.checked;
+  if(event.target.matches('[data-combine]')){
+    const id=event.target.dataset.combine;
+    const ids=new Set(tagState.ids);
+    if(event.target.checked)ids.add(id);else ids.delete(id);
+    tagState.ids=[...ids];
+    const top=event.target.closest('.tag-directory').scrollTop;
+    renderContent();
+    const directory=app.querySelector('.tag-directory');
+    directory.scrollTop=top;
+    directory.querySelector('[data-combine="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});
+    return;
+  }
   if (event.target.id === 'collection-tag-filter') {
     collectionTagFilter = event.target.value;
     limit = 60;
@@ -1368,7 +1443,7 @@ dialog.addEventListener('close', () => {
 window.addEventListener('hashchange', () => {
   if (!ready) return;
   query = '';
-  tagFilter = 'all';
+  tagState={};archiveState=archiveDefault();
   collectionTagFilter = '';
   limit = 60;
   if (dialog.open) dialog.close();

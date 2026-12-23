@@ -99,7 +99,7 @@ export function parseDocument(root) {
         new Set(catalog.map((tag) => tagKey(tag.name))).size !== catalog.length)) {
         throw new Error(tr("El respaldo contiene un catálogo de etiquetas no válido."));
       }
-      return { id: entry.id, name: text(entry.name), ...(validSpaceColor(entry.railColor) ? { railColor: entry.railColor } : {}), contents: { ...parseSpaces(entry.spaces, true, catalog), pinnedItems: root.version===6 && Array.isArray(entry.pinnedItems) ? entry.pinnedItems.filter(p=>['link','collection'].includes(p?.type)&&typeof p.id==='string').slice(0,9) : undefined, pinnedLinkIds: Array.isArray(entry.pinnedLinkIds) ? entry.pinnedLinkIds.filter(id => typeof id === 'string').slice(0, 9) : [] } };
+      return { id: entry.id, name: text(entry.name), ...(validSpaceColor(entry.railColor) ? { railColor: entry.railColor } : {}), contents: { ...parseSpaces(entry.spaces, true, catalog), ...(Array.isArray(entry.archive)?{archive:entry.archive}:{}), pinnedItems: root.version===6 && Array.isArray(entry.pinnedItems) ? entry.pinnedItems.filter(p=>['link','collection'].includes(p?.type)&&typeof p.id==='string').slice(0,9) : undefined, pinnedLinkIds: Array.isArray(entry.pinnedLinkIds) ? entry.pinnedLinkIds.filter(id => typeof id === 'string').slice(0, 9) : [] } };
     });
     return { kind: tr("Enlaces"), organizations };
   }
@@ -190,6 +190,7 @@ function parseSpaces(spaces, own, catalog) {
   return { kind: own ? tr("Enlaces") : 'Toby', own, spaces: parsed, omitted, warnings, tags: catalog || [] };
 }
 
+import {importArchive} from './archive.js';
 export function planImport(library, imported) {
   const next = structuredClone(library);
   next.tags ||= [];
@@ -375,6 +376,7 @@ export function planWorkspaceImport(workspace, imported, targetId) {
     const existing = findOrganization(next, id);
     const organization = existing || makeOrganization(availableName(next.organizations, name), id);
     const plan = planImport(organization, contents);
+    plan.total.metadata+=importArchive(plan.next,contents);
     if (validSpaceColor(railColor) && !validSpaceColor(organization.railColor)) plan.next.railColor = railColor;
     const index = next.organizations.indexOf(organization);
     if (existing) next.organizations[index] = plan.next;

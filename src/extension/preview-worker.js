@@ -6,7 +6,17 @@ import { readPreview, savePreview } from '../preview-cache.js';
 const allowed = url => api.permissions.contains({origins:['https://' + new URL(url).hostname + '/*']});
 const jobs = new Map();
 async function limitedFetch(url, limit, signal, headOnly = false) {
-  const response = await fetch(url, { redirect:'error', credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store', signal });
+  const options={redirect:'manual',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal};
+  let response=await fetch(url,options);
+  // Browsers conceal the destination of opaque redirects. Only retry the
+  // same public path with canonical trailing slash, never follow blindly.
+  if(headOnly && (response.type==='opaqueredirect'||[301,302,307,308].includes(response.status))){
+    const canonical=new URL(url);
+    if(canonical.pathname!=='/'&&!canonical.search&&!canonical.pathname.split('/').at(-1).includes('.')){
+      canonical.pathname=canonical.pathname.endsWith('/')?canonical.pathname.slice(0,-1):canonical.pathname+'/';
+      response=await fetch(canonical.href,options);
+    }
+  }
   if (!response.ok || !publicPreviewUrl(response.url)) throw new Error(tr("El sitio no permitió obtener la vista previa."));
   if (!headOnly && Number(response.headers.get('content-length')) > limit) throw new Error(tr("La vista previa es demasiado grande."));
   const reader = response.body.getReader(), chunks = [];
@@ -35,14 +45,22 @@ async function fetchPreview(url) {
     const page = await limitedFetch(publicPreviewUrl(url), 1024 * 1024, controller.signal, true)
       .catch(error => { if (!fallback) throw error; return {blob:new Blob([],{type:'text/html'}),url}; });
     if (!/text\/html|application\/xhtml\+xml/i.test(page.blob.type)) throw new Error(tr("El enlace no es una página con vista previa."));
-    const meta = previewMetadata(await page.blob.text(), page.url);
+    const images=[];
+    const meta = previewMetadata(await page.blob.text(), page.url,images);
     // Reuse only the approved origin. A missing icon must not delay the cover request.
     const iconJob = !bundledIcon(url) && cacheSiteIcon(url,meta.favicon || new URL('/favicon.ico',url).href,
       AbortSignal.any([controller.signal, AbortSignal.timeout(3000)])).catch(()=>{});
     const previous = await readPreview(url);
-    const needsOrigin = meta.image && !await allowed(meta.image) ? new URL(meta.image).hostname : '';
-    const cover = meta.image && !needsOrigin
-      ? await fetchCover(meta.image, controller.signal).catch(() => null) : null;
+    let cover,needsOrigin='';
+    for(const candidate of images){
+      if(!await allowed(candidate)){
+        needsOrigin ||= new URL(candidate).hostname;
+        continue;
+      }
+      cover=await fetchCover(candidate,controller.signal).catch(()=>null);
+      if(cover){needsOrigin='';break}
+      if(controller.signal.aborted)break;
+    }
     await iconJob;
     if (!cover && !meta.title && !meta.description && needsOrigin) return {ok:false,needsOrigin};
     if (!cover && !meta.title && !meta.description) throw new Error(tr("El sitio no permitió obtener la vista previa."));
@@ -56,15 +74,24 @@ async function fetchPreview(url) {
     throw error;
   } finally { clearTimeout(timer); }
 }
+export async function autoPreview(url){
+  if(!url || !publicPreviewUrl(url))return;
+  const key='preview:https://'+new URL(url).hostname+'/*';
+  const prefs=await api.storage.local.get([key,'autoCovers']);
+  if((prefs.autoCovers??prefs[key]) && !(await readPreview(url))?.blob && await allowed(url))return runJob(url);
+}
+function runJob(url){
+  if(!jobs.has(url)){
+    if(jobs.size>=3)return Promise.reject(new Error(tr("Ya hay vistas previas cargando. Vuelve a intentarlo en unos segundos.")));
+    jobs.set(url,fetchPreview(url).finally(()=>jobs.delete(url)));
+  }
+  return jobs.get(url);
+}
 api.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== api.runtime.id || message?.type !== 'preview:fetch') return;
   const url = message.url;
   if (typeof url !== 'string' || url.length > 4096) { respond({ok:false,error:tr("Dirección no válida.")}); return; }
-  if (!jobs.has(url)) {
-    if (jobs.size >= 2) { respond({ok:false,error:tr("Ya hay vistas previas cargando. Vuelve a intentarlo en unos segundos.")}); return; }
-    jobs.set(url, fetchPreview(url).finally(() => jobs.delete(url)));
-  }
-  jobs.get(url).then(respond, error => respond({ok:false,error:error.message || tr("No se pudo obtener la imagen.")}));
+  runJob(url).then(respond, error => respond({ok:false,error:error.message || tr("No se pudo obtener la imagen.")}));
   return true;
 });
 
@@ -77,7 +104,7 @@ async function fetchCover(url, signal) {
       const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
       const canvas = new OffscreenCanvas(Math.max(1, Math.round(bitmap.width*scale)), Math.max(1, Math.round(bitmap.height*scale)));
       canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      return await canvas.convertToBlob({type:'image/webp',quality:0.82});
+      return await canvas.convertToBlob({type:'image/webp',quality:0.8});
     } finally { bitmap.close(); }
 }
 

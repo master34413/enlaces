@@ -124,7 +124,7 @@ export function shell(library, route, query, organizations) {
 function breadcrumb(library, route) {
   const current = route.kind === 'collection' ? findCollection(library, route.id) : null;
   const space = current?.space || (route.kind === 'space' ? findSpace(library, route.id) : null);
-  const label = route.kind === 'dashboard' ? tr("Resumen") : route.kind === 'spaces' ? tr("Espacios") : route.kind === 'collections' ? tr("Colecciones") : route.kind === 'activity' ? tr("Guardados por fecha") : route.kind === 'later' ? tr("Organizar después") : route.kind === 'import' ? tr("Importar JSON") : route.kind === 'tag' ? findTag(library, route.id)?.name || tr("Etiquetas") : route.kind === 'tags' ? tr("Etiquetas") : route.kind === 'untagged' ? tr("Sin etiqueta") : tr("Todos los enlaces");
+  const label = route.kind === 'archive'?tr('Archivados'):route.kind === 'dashboard' ? tr("Resumen") : route.kind === 'spaces' ? tr("Espacios") : route.kind === 'collections' ? tr("Colecciones") : route.kind === 'activity' ? tr("Guardados por fecha") : route.kind === 'later' ? tr("Organizar después") : route.kind === 'import' ? tr("Importar JSON") : route.kind === 'tag' ? findTag(library, route.id)?.name || tr("Etiquetas") : route.kind === 'tags' ? tr("Etiquetas") : route.kind === 'untagged' ? tr("Sin etiqueta") : tr("Todos los enlaces");
   const last = space ? `<a href="${organizationRoute(library.id, 'space', space.id)}">${html(space.name)}</a>` : html(label);
   return `<a href="${organizationRoute(library.id)}">${html(library.name)}</a>${icon('chevron')}${last}${current ? `${icon('chevron')}<span>${html(current.collection.name)}</span>` : ''}`;
 }
@@ -334,21 +334,36 @@ export function listPage(library, route, query, limit) {
   </section>`;
 }
 
-export function tagsPage(library, query = '', filter = 'all', limit = 60) {
-  const index = tagIndex(library);
-  const tags = [...index.tags.values()].filter((tag) => (!query.trim() || matches(query, tag.name)) && (filter !== 'unused' || !tag.links.length))
-    .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-  const intro = heading(tr("Etiquetas"), tr("{0} · En esta organización", quantity(library.tags?.length || 0, tr("etiqueta"))), action(tr("Crear etiqueta"), 'create-tag', { image: 'plus', style: 'primary' }));
-  const filters = `<div class="tag-toolbar"><button class="button small" type="button" data-action="tag-filter" data-id="all" aria-pressed="${filter === 'all'}">${tr("Todas")}</button>
-    <button class="button small" type="button" data-action="tag-filter" data-id="unused" aria-pressed="${filter === 'unused'}">${tr("Sin usar")}</button>
-    <a class="button small" href="${organizationRoute(library.id, 'untagged')}">${tr("Enlaces sin etiqueta ({0})", count.format(index.untagged.length))}</a></div>`;
-  if (!tags.length) return intro + filters + empty(query || filter === 'unused' ? tr("No hay coincidencias") : tr("Todavía no hay etiquetas"),
-    query || filter === 'unused' ? tr("Prueba otro nombre o cambia el filtro.") : tr("Crea una etiqueta aquí o al guardar un enlace."),
-    action(tr("Crear etiqueta"), 'create-tag', { image: 'plus' }), 'tags');
-  return intro + filters + `<section class="tags-catalog" aria-label="${tr("Catálogo de etiquetas")}">${tags.slice(0, limit).map((tag) => `<div class="tag-catalog-row" data-tag-color="${tagColor(tag)}">
-    <a href="${organizationRoute(library.id, 'tag', tag.id)}">${icon('tags')}<strong>${html(tag.name)}</strong><span>${tag.links.length ? quantity(tag.links.length, tr("enlace")) : tr("Sin usar")}</span></a>
-    ${iconButton(tr("Renombrar {0}", tag.name), 'rename-tag', tag.id, 'pencil')}${iconButton(tr("Eliminar {0}", tag.name), 'delete-tag', tag.id, 'trash')}</div>`).join('')}</section>` +
-    (tags.length > limit ? `<footer class="collection-pagination"><p>${tr("Mostrando {0} de {1}", count.format(limit), quantity(tags.length, tr("etiqueta")))}</p>${action(tr("Mostrar más etiquetas"), 'more-links')}</footer>` : '');
+export function tagsPage(library,query='',limit=60,state={}) {
+  const index=tagIndex(library);
+  const tags=[...index.tags.values()].filter(tag=>matches(query,tag.name))
+    .sort((a,b)=>(state.alpha?0:b.links.length-a.links.length)||a.name.localeCompare(b.name,locale));
+  const chosen=(state.ids || []).map(id=>index.tags.get(id)).filter(Boolean);
+  const ids=new Set(chosen.map(tag=>tag.id));
+  const results=chosen.length
+    ? chosen[0].links.filter(({link})=>chosen.every(tag=>link.tagIds.includes(tag.id)))
+    : allLinks(library).filter(({link})=>link.tagIds?.some(id=>index.tags.has(id)));
+  const intro=heading(tr('Etiquetas'),quantity(index.tags.size,tr('etiqueta')),action(tr('Crear etiqueta'),'create-tag',{image:'plus',style:'primary'}));
+  return intro+`<div class="tag-browser"><section class="tag-directory">
+    <label class="library-filter">${icon('search')}<input id="library-filter" type="search" aria-label="${tr('Buscar etiquetas')}" placeholder="${tr('Buscar etiquetas')}" value="${html(query)}"></label>
+    <div class="tag-toolbar">${action(state.alpha?tr('Nombre A–Z'):tr('Más usadas'),'tag-order',{small:true,image:'sort'})}</div>
+    ${tags.slice(0,limit).map(tag=>`<label class="tag-catalog-row" data-tag-color="${tagColor(tag)}" data-current="${ids.has(tag.id)}">
+      <input type="checkbox" data-combine="${html(tag.id)}" ${ids.has(tag.id)?'checked':''}>
+      ${icon('tags')}<strong>${html(tag.name)}</strong><span>${tag.links.length}</span></label>`).join('')}
+    ${!tags.length?'<p>'+tr(query?'No hay coincidencias':'Aún no hay etiquetas.')+'</p>':''}
+    ${tags.length>limit?action(tr('Mostrar más etiquetas'),'more-links'):''}
+    <a class="nav-link" href="${organizationRoute(library.id,'untagged')}">${tr("Enlaces sin etiqueta ({0})",index.untagged.length)}${icon('arrow')}</a>
+    </section><section class="tag-results"><header><h2>${tr(ids.size>1?'Coinciden con todas':'Enlaces etiquetados')}</h2>
+    <span role="status">${quantity(results.length,tr('enlace'))}</span>
+    ${ids.size?action(tr('Limpiar filtros'),'tag-reset',{small:true}):''}</header>
+    ${ids.size?`<div class="active-tags">${chosen.map(tag=>`<button type="button" data-tag-color="${tagColor(tag)}" data-action="remove-filter" data-id="${html(tag.id)}" aria-label="${html(tr('Quitar filtro {0}',tag.name))}">${html(tag.name)}${icon('close')}</button>`).join('')}
+    ${ids.size===1?iconButton(tr('Renombrar {0}',chosen[0].name),'rename-tag',chosen[0].id,'pencil')+iconButton(tr('Eliminar {0}',chosen[0].name),'delete-tag',chosen[0].id,'trash'):''}</div>`:''}
+    ${!results.length?'<p>'+tr(ids.size?'Ningún enlace coincide con estos filtros.':'Aún no hay enlaces etiquetados.')+'</p>':''}
+    ${results.slice(0,limit).map(({link,collection})=>`<div class="directory-item">
+      ${siteIcon(link)}<div>${outbound(link,'','tag-result-title')}${html(link.title)}</a><small>${html(domain(link.url))} · ${html(collection.name)}</small></div>
+      ${iconButton(tr('Opciones de {0}',link.title),'link-menu',link.id,'more',`data-collection="${html(collection.id)}"`)}</div>`).join('')}
+    ${results.length>limit?action(tr('Mostrar más enlaces'),'more-links'):''}
+    </section></div>`;
 }
 
 export function importPage() {

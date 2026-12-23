@@ -84,7 +84,7 @@ Exporta primero tu JSON. Extrae el nuevo ZIP y sustituye los archivos en la **mi
 
 Dentro de una colección, cambia a Galería para ver las portadas disponibles. Elige **Completar información** en el menú de un enlace para pedir su título, descripción e imagen. Si no hay portada, la galería muestra el dominio y usa un fondo de color basado en el favicon cuando está disponible.
 
-Las vistas previas ya almacenadas funcionan sin conexión. La caché está limitada a 160 imágenes / 32 MiB y no viaja dentro de los respaldos JSON. Para desactivar las consultas, retira el permiso de sitios desde los detalles de la extensión. Consulta [privacidad](PRIVACY.md).
+Las vistas previas ya almacenadas funcionan sin conexión. La caché está limitada a 3000 imágenes / 150 MiB y no viaja dentro de los respaldos JSON. Para desactivar las consultas, retira el permiso de sitios desde los detalles de la extensión. Consulta [privacidad](PRIVACY.md).
 
 ## Migrar tu PWA
 

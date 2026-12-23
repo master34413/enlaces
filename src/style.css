@@ -384,13 +384,11 @@ label.button:has(+ .file-input:focus-visible) { outline: 2px solid var(--blue); 
 .tag-back { margin-block: -5px 16px; color: var(--muted); font-size: 13px; }
 .tag-back a { text-decoration: underline; text-underline-offset: 3px; }
 .tag-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 20px; }
-.tag-toolbar [aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 .tags-catalog { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .tag-catalog-row { display: flex; align-items: center; gap: 6px; padding-inline: 16px; min-block-size: 58px; border-block-end: 1px solid var(--line); }
 .tag-catalog-row:last-child { border-block-end: 0; }
-.tag-catalog-row > a { display: flex; align-items: center; gap: 12px; flex: 1; min-inline-size: 0; padding-block: 12px; }
 .tag-catalog-row strong { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; font-size: 14px; }
-.tag-catalog-row a > span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tag-catalog-row > span { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .tag-editor { display: grid; gap: 8px; min-inline-size: 0; }
 .tag-editor > label { font-size: 13px; font-weight: 650; }
 .tag-editor-selected { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -405,7 +403,6 @@ label.button:has(+ .file-input:focus-visible) { outline: 2px solid var(--blue); 
 @media (max-width: 680px) {
   .tag-catalog-row { padding-inline: 10px; }
   .tag-chip { min-block-size: 32px; }
-  .tag-catalog-row > a { flex-wrap: wrap; }
 }
 .preview-link {
   min-block-size: 41px;

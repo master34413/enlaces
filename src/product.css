@@ -199,7 +199,7 @@ dialog.side:has(.link-destination) { overscroll-behavior:contain; inline-size:mi
 .organizer { gap:14px; }
 .organizer :is(time,[data-org-count],[data-org-selection-label]) { font-variant-numeric:tabular-nums; }
 .organizer .organizer-rows { gap:2px; padding:0; border:0; overscroll-behavior:contain; }
-.organizer .organizer-selection:not(.has-selection) { background:transparent; min-block-size:36px; padding-block:0; }
+.organizer .organizer-selection:not(.has-selection) { background:transparent; }
 .organizer .organizer-row.selected { background:var(--v10-tint,var(--subtle)); }
 .organizer .organizer-row { min-block-size:58px; }
 .organizer .organizer-link-copy a { font-size:14px; }

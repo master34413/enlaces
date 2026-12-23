@@ -91,3 +91,6 @@ body { background:var(--surface,var(--canvas)); color:var(--ink); min-width:0; }
 }
 @media(pointer:coarse){#compact-collections [role=option]{height:40px}.picker-rows #overlay-submit{min-height:36px}}
 
+
+#overlay-library{color:var(--picker-accent);background:color-mix(in srgb,var(--picker-accent) 14%,var(--subtle))}
+#overlay-library svg{width:20px;height:20px}

@@ -1,3 +1,6 @@
+import {snapshot as pageShot,storeShot} from './shots.js';
+import {autoPreview} from './preview-worker.js';
+const shots=new Map();
 import {extension as api} from './platform.js';
 import {tr} from '../i18n.js';
 import {writeLibrary,readLibrary,captureRequest,commitCaptureRequest} from '../storage.js';
@@ -73,6 +76,13 @@ export async function openPageCapture(tab,context) {
       if(context.linkUrl||context.url!==tab.url)Object.assign(session.source,{title:'',favIconUrl:''});
       session.source.url=webUrl(context.url)||'';
     }
+    if(!context?.linkUrl && session.source.url===tab.url){
+      const blob=await pageShot(tab).catch(()=>null);
+      if(blob){
+        shots.set(session.id,blob);
+        setTimeout(()=>shots.delete(session.id),120000);
+      }
+    }
     await put(session);
     if(context?.destination && session.source.url){
       try{await save(session,context.destination);}
@@ -141,10 +151,15 @@ async function save(session,fields) {
   void recordCollection(session.result.organizationId,session.result.collectionId,{privateContext:session.source.incognito});
   if(!session.source.incognito)void rememberIcons([session.source],api).catch(()=>{});
   const channel=new BroadcastChannel('enlaces-library');channel.postMessage('updated');channel.close();
+
+  const shot=shots.get(session.id);
+  shots.delete(session.id);
+  if(!session.source.incognito)void autoPreview(url).catch(()=>{}).then(()=>url===session.source.url&&storeShot(url,shot)).catch(()=>{});
   await finish(session);
   return {result:session.result};
 }
 async function close(session) {
+  shots.delete(session.id);
   if(pending.has(session.id))await pending.get(session.id).catch(()=>{});
   await api.storage.session.remove(prefix+session.id);
   if(session.mode==='overlay')await sendHost(session,'close').catch(()=>{});
@@ -170,6 +185,12 @@ api.runtime.onMessage.addListener((message,sender,respond)=>{
     if(!authorizedOverlay(identity,sender,pageURL()))throw Object.assign(new Error(tr('Vuelve a abrir Organum desde la página que quieres guardar.')),{display:true});
     if(!session.frame){session.frame={tabId:sender.tab.id,frameId:sender.frameId,documentId:sender.documentId};await put(session);}
     if(message.type==='organum:overlay-ready')return snapshot(session);
+    if(message.type==='organum:overlay-library'){
+      const org=(await readLibrary()).organizations.find(o=>o.id===message.orgId);
+      const destination=org?organizationRoute(org.id,'dashboard'):'';
+      await api.tabs.create({url:api.runtime.getURL('index.html')+destination,windowId:session.source.windowId});
+      return close(session);
+    }
     if(message.type==='organum:overlay-shortcuts') {
       if(api.commands.openShortcutSettings)await api.commands.openShortcutSettings();
       else await api.tabs.create({url:'chrome://extensions/shortcuts'});
