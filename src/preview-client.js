@@ -29,24 +29,37 @@ async function drain(){
     }
   }finally{running--;void drain()}
 }
-export async function bindPreviewOptions(root){
+export async function bindPreviewOptions(root,confirmClear){
   const prefs=await extension.storage.local.get(['autoCovers','localShots']);
-  root.querySelector('[data-clear-previews]').onclick=async()=>{
-    if(!confirm(tr('¿Borrar todas las vistas previas y desactivar la descarga automática?')))return;
+  const clear=root.querySelector('[data-clear-previews]');
+  const hint=root.querySelector('[data-cover-hint]');
+  function updateHint(){
+    hint.textContent=root.querySelector('[data-cover-setting="autoCovers"]').checked
+      ? tr('Portadas automáticas activadas.')
+      : tr('Al activar esta opción, el navegador puede pedir acceso a sitios HTTPS.');
+  }
+  let pending=false;
+  clear.disabled=false;
+  clear.onclick=async()=>{
+    if(pending || !await confirmClear())return;
+    pending=true;clear.disabled=true;
     const status=root.querySelector('[data-cover-status]');
     try{
       await extension.storage.local.set({autoCovers:false});
       root.querySelector('[data-cover-setting="autoCovers"]').checked=false;
-      queue.clear();
+      updateHint();queue.clear();
       await clearPreviews();
+      catalog.clear();attempts.clear();
       status.textContent=tr('Se borraron las vistas previas.');
     }catch{status.textContent=tr('No se pudo guardar. Vuelve a intentarlo.')}
+    finally{pending=false;clear.disabled=false;clear.focus()}
   };
   for(const input of root.querySelectorAll('[data-cover-setting]')){
     const key=input.dataset.coverSetting;
-    input.checked=Boolean(prefs[key]);
+    input.disabled=false;input.checked=Boolean(prefs[key]);
     input.onchange=async()=>{
-      input.disabled=true;
+      if(pending){input.checked=!input.checked;return}
+      pending=true;clear.disabled=true;
       const status=root.querySelector('[data-cover-status]');
       try{
         if(key==='autoCovers' && input.checked && !await extension.permissions.request({origins:['https://*/*']})){
@@ -55,13 +68,14 @@ export async function bindPreviewOptions(root){
           return;
         }
         await extension.storage.local.set({[key]:input.checked});
-        status.textContent='';
+        updateHint();status.textContent=tr('Ajustes guardados.');
         attempts.clear();
         if(input.checked)hydratePreviews(document);
       }catch{input.checked=!input.checked;status.textContent=tr('No se pudo guardar. Vuelve a intentarlo.')}
-      finally{input.disabled=false}
+      finally{pending=false;clear.disabled=false}
     };
   }
+  updateHint();
 }
 async function loadCover(image) {
   if (images.has(image) || image.dataset.hydrating) return;

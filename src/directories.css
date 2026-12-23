@@ -23,8 +23,6 @@
 .organizer .organizer-tools{flex-wrap:wrap;gap:8px}
 .organizer-tools label:first-child{flex-basis:210px}
 .organizer-tools label[data-slot]{max-width:160px}
-.cover-options label,.cover-options summary{display:block;padding:8px;font-size:13px;cursor:pointer}
-.cover-options summary{font-weight:600;display:list-item}
 @media(max-width:1000px){
 .tag-browser{grid-template-columns:1fr;gap:18px}
 .tag-directory{max-height:36dvh;overflow:auto}

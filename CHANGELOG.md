@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.0 — Preview settings
+
+- Open Local library → Settings to manage automatic covers and local tab captures separately.
+- Review HTTPS access before enabling downloads. Clearing previews now explains which settings are kept.
+
 ## 1.19.0 — Filter, organize and archive
 
 - Filter links by multiple tags. Searching the tag list keeps your selection intact.
