@@ -5,7 +5,7 @@ import { domain, inboxId } from './library.js';
 import { colors, orderedLinks, sortModes } from './collection-actions.js';
 import { linkTags } from './tags.js';
 import { searchLinks } from './search-index.js';
-import { previewInfo, previewAvailable, previewOrigin } from './preview-client.js';
+import { previewInfo } from './preview-client.js';
 import { linkTint, action, dragHandle, heading, html, iconButton, outbound, quantity, siteIcon, tagChips } from './views.js';
 
 const signatures = new WeakMap();
@@ -38,7 +38,7 @@ function linkCard(library, collection, link, space) {
     <article class="link-card" ${linkTint(link)} aria-label="${html(link.title)}">
       <div class="link-card-content link-card-refined">
         ${outbound(link, '', 'gallery-open', `title="${html(link.title)}"`)}
-          <span class="gallery-cover" aria-hidden="true">
+          <span class="gallery-cover" data-pending-cover="${image?.hasImage ? '' : html(link.url)}" aria-hidden="true">
             ${siteIcon(link)}<span>${html(host)}</span>
             ${image?.hasImage ? `<img data-preview-url="${html(link.url)}" data-preview-version="${image.updatedAt}" alt="" loading="lazy" decoding="async">` : ''}
           </span>
@@ -95,8 +95,6 @@ export function renderCollectionDetail(main, library, current, { limit, query = 
   const scope = `${library.id}/${collection.id}`;
   const template = document.createElement('template');
   template.content.replaceChildren(uiFragment(heading(collection.name, `${quantity(items.length, tr("enlace"))}${filtered ? ` ${tr("de {0}", ordered.length)}` : ''} · ${space.name}`,
-    (view === 'cards' && previewAvailable() && collection.links.some(l => !previewInfo(l.url)?.hasImage && previewOrigin(l.url))
-      ? action(tr("Completar portadas"), 'preview-collection', {id:collection.id, image:'grid'}) : '') +
     action(tr("Añadir enlace"), 'quick-open', { id: collection.id, image: 'plus', style: 'primary' }) +
     (collection.id !== inboxId(space.id) ? iconButton(tr("Gestionar colección"), 'collection-menu', collection.id, 'more', 'aria-haspopup="true"') : '')) +
     `<section class="collection-detail" data-view="${view}"${filtered ? ' data-filtered' : ''} data-scope="${html(scope)}" data-collection-card="${html(collection.id)}" data-color="${Object.hasOwn(colors, collection.color) ? collection.color : 'neutral'}" aria-label="${tr("Enlaces de {0}", html(collection.name))}">

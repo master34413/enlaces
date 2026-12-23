@@ -72,6 +72,7 @@ try {
  await source.evaluate(()=>history.pushState({},'', '/next'));
  await launch();
  assert.equal(await worker.evaluate(async()=>Object.values(await chrome.storage.session.get(null)).find(x=>x?.mode==='overlay')?.source.url),source.url());
+ await library.evaluate(()=>chrome.storage.local.set({localShots:true}));
  await source.evaluate(()=>history.replaceState({},'', '/original'));
  await launch();
  await frame.locator('#overlay-submit').waitFor();
@@ -115,6 +116,14 @@ try {
  assert.equal(await source.evaluate(()=>document.querySelector('#organum-capture-host').matches(':modal')),false);
  assert.equal(await source.locator('#before').evaluate(node=>node===document.activeElement),true);
  const saved=(await read()).organizations[0].spaces[0].collections[127].links;assert.equal(saved.length,1);assert.equal(saved[0].url,source.url());
+ await library.waitForFunction(async url=>{
+   const db=await new Promise(resolve=>{const r=indexedDB.open('enlaces-previews');r.onsuccess=()=>resolve(r.result)});
+   return new Promise(resolve=>{
+     const read=db.transaction('images').objectStore('images').get(url);
+     read.onsuccess=()=>{db.close();resolve(read.result?.blob?.type==='image/webp')};
+   });
+ },source.url());
+ await library.evaluate(()=>chrome.storage.local.set({localShots:false}));
  await source.screenshot({path:'.tmp/v50/saved.png'});
  assert.equal((await read()).organizations[0].spaces[0].collections[127].links.length,1,'double activation must create only one link');
  await launch();
@@ -182,6 +191,14 @@ try {
  await frame.locator('#undo-save').click();await frame.getByText('Save undone').waitFor();
  await frame.locator('[data-overlay-close]').first().click();
  await source.locator('#organum-capture-host').waitFor({state:'detached'});
+ await launch();
+ const libraryTab=context.waitForEvent('page');
+ await frame.locator('#overlay-library').click();
+ const openedLibrary=await libraryTab;
+ await openedLibrary.waitForURL(url=>url.href.startsWith(root+'/index.html#org/')&&url.hash.endsWith('/dashboard'));
+ await source.locator('#organum-capture-host').waitFor({state:'detached'});
+ await openedLibrary.close();
+ await source.bringToFront();
  // A publicly embeddable frame does not reveal catalog data without an authorized capture session.
  const unauthorized=await context.newPage();await unauthorized.goto(root+'/capture-overlay.html?session=invalid');
  await unauthorized.getByRole('alert').waitFor();assert.equal(await unauthorized.locator('#compact-collections').count(),0);await unauthorized.close();

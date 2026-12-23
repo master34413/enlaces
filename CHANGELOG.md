@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.0 — Filter, organize and archive
+
+- Filter links by multiple tags. Searching the tag list keeps your selection intact.
+- Browse Organize Later by date, domain or tag. Select a day or individual links without shifting the list.
+- Archive links and restore them from the library menu.
+- Open the library directly from Quick Save.
+- Improve automatic link previews and add optional local snapshots.
+- Fix name entry when creating spaces in Firefox and Zen.
+
 ## 1.18.0 — Quick save
 
 - Save the current page to a recent collection or search across spaces with Alt + Shift + O.

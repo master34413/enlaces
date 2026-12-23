@@ -21,7 +21,7 @@ export function mountCompactDestination({form,getWorkspace,getDestination,onSele
   const empty = panel.querySelector('.compact-empty'),details=form.querySelector('#overlay-destination');
   const submit=form.querySelector('#overlay-submit'),rows=list.parentElement;
   const scopes=panel.querySelector('.picker-scopes');
-  form.parentElement.querySelector('#overlay-settings').before(scopes);
+  form.parentElement.querySelector('#overlay-library').before(scopes);
   rows.append(submit);
   function positionSave(){
     if(!create.hidden)return;

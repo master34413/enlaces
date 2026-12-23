@@ -1,3 +1,4 @@
+import {bindPreviewOptions} from './preview-client.js';
 import {uiFragment} from './ui-fragment.js';
 import { spaceColor } from './space-colors.js';
 import { tr } from './i18n.js';
@@ -12,12 +13,12 @@ export function setupSidebarActions(app, { getLibrary, changePin, pinUrl, export
   panel.className='sidebar-dialog t-modal'; panel.setAttribute('aria-labelledby','sidebar-dialog-title'); document.body.append(panel);
   let mode,trigger,orgId,dragged,busy=false;
   const desktop=matchMedia('(min-width:681px)');
-  const titles={'pin-picker':tr("Anclar enlace"),'pin-shortcuts':tr("Anclados"),'pin-manage':tr("Gestionar anclados"),'sidebar-spaces':tr("Espacios"),'sidebar-tools':tr("Datos y respaldo")};
+  const titles={'pin-picker':tr("Anclar enlace"),'pin-shortcuts':tr("Anclados"),'pin-manage':tr("Gestionar anclados"),'sidebar-spaces':tr("Espacios"),'sidebar-tools':tr("Biblioteca local")};
   function content(){
     const org=getLibrary(), pins=pinnedEntries(org).map(p=>({
       key:p.key,link:p.link||{title:p.collection.name,url:organizationRoute(org.id,'collection',p.id),folder:true}
     }));
-    if(mode==='sidebar-tools')return `<div class="sidebar-utilities"><a class="nav-link" href="${organizationRoute(org.id,'import')}">${tr("{0}Importar JSON", icon('upload'))}</a><button class="nav-link" type="button" data-sidebar-export>${tr("{0}Exportar JSON", icon('download'))}</button><p>${tr("Elige el contenido antes de descargar o importar.")}</p></div>`;
+    if(mode==='sidebar-tools')return `<div class="sidebar-utilities"><a class="nav-link" href="${organizationRoute(org.id,'archive')}">${icon('archive')}${tr("Archivados")}</a><a class="nav-link" href="${organizationRoute(org.id,'import')}">${tr("{0}Importar JSON", icon('upload'))}</a><button class="nav-link" type="button" data-sidebar-export>${tr("{0}Exportar JSON", icon('download'))}</button><p>${tr("Elige el contenido antes de descargar o importar.")}</p></div>`;
     if(mode==='sidebar-spaces')return `<label class="sidebar-space-search">${icon('search')}<input type="search" placeholder="${tr("Buscar espacio…")}" aria-label="${tr("Buscar espacio")}" data-space-filter></label><div class="sidebar-space-list">${org.spaces.map(s=>`<a class="nav-link" data-space-choice data-folder-color="${spaceColor(s)}" href="${organizationRoute(org.id,'space',s.id)}" ${app.querySelector(`.space-links a[href="${organizationRoute(org.id,'space',s.id)}"][aria-current]`)?'aria-current="page"':''}>${icon('folder')}<span class="nav-label">${html(s.name)}</span><small>${s.collections.filter(c=>!isLater(c)).length}</small></a>`).join('')}</div><p class="sidebar-space-empty" hidden>${tr("No hay espacios con ese nombre.")}</p><button type="button" class="button" data-action="create-space">${tr("{0}Crear espacio", icon('plus'))}</button>`;
     if(mode==='pin-shortcuts')return `<p class="pin-help">${tr("{0} de {1} · {2}", pins.length, MAX_PINNED, html(org.name))}</p><div class="sidebar-pin-grid">${pins.map(({link})=>`<a href="${html(link.url)}" ${link.folder?'aria-label="'+html(tr("Abrir colección {0}",link.title))+'"':'target="_blank" rel="noopener noreferrer"'} title="${html(link.title)}">${link.folder?icon('folder'):siteIcon(link)}<span>${html(link.title)}</span></a>`).join('')}</div>${!pins.length?`<p>${tr("Todavía no hay accesos rápidos en esta organización.")}</p>`:''}<button type="button" class="button" data-pin-picker>${tr("{0}Anclar enlace", icon('plus'))}</button><button type="button" class="button" data-pin-manage>${tr("Gestionar anclados")}</button>`;
     return `<p class="pin-help">${pins.length}/${MAX_PINNED} · ${html(org.name)}</p><p class="pin-help">${tr("Arrastra para ordenar o usa las flechas. Desanclar conserva el contenido.")}</p><ol class="pin-manage-list">${pins.map(({link,key},index)=>`<li draggable="true" data-pin-row="${html(key)}">${icon('grip')}${link.folder?icon('folder'):siteIcon(link)}<a href="${html(link.url)}" ${link.folder?'aria-label="'+html(tr("Abrir colección {0}",link.title))+'"':'target="_blank" rel="noopener noreferrer"'}>${html(link.title)}</a><button type="button" data-pin-up="${html(key)}" aria-label="${tr("Subir {0}", html(link.title))}" ${!index?'disabled':''}>${icon('up')}</button><button type="button" data-pin-down="${html(key)}" aria-label="${tr("Bajar {0}", html(link.title))}" ${index===pins.length-1?'disabled':''}>${icon('down')}</button><button type="button" data-pin-remove="${html(key)}" aria-label="${tr("Quitar {0} de anclados", html(link.title))}">${icon('pinOff')}</button></li>`).join('')}</ol>${!pins.length?`<p>${tr("Tus accesos rápidos aparecerán aquí.")}</p>`:''}<button type="button" class="button" data-pin-picker>${tr("Añadir a anclados")}</button>`;
@@ -26,6 +27,15 @@ export function setupSidebarActions(app, { getLibrary, changePin, pinUrl, export
     const active=document.activeElement, attr=['data-pin-remove','data-pin-up','data-pin-down'].find(k=>active?.hasAttribute(k)),value=attr&&active.getAttribute(attr);
     panel.querySelector('.sidebar-dialog-body').replaceChildren(uiFragment(content()));
     if(mode==='sidebar-tools' && ['chrome-extension:','moz-extension:'].includes(location.protocol)) panel.querySelector('.sidebar-utilities').append(uiFragment(`<button class="nav-link" type="button" data-shortcut-settings>${icon('settings')}${tr('Atajos de teclado')}</button>`));
+    if(mode==='sidebar-tools' && panel.querySelector('[data-shortcut-settings]')){
+      const tools=panel.querySelector('.sidebar-utilities');
+      tools.append(uiFragment(`<details class="cover-options"><summary>${tr("Vistas previas")}</summary>
+        <label><input type="checkbox" data-cover-setting="autoCovers"> ${tr("Obtener portadas automáticamente")}</label>
+        <p>${tr("Consulta los sitios HTTPS y sus imágenes al guardar enlaces o ver la galería. No envía cookies.")}</p>
+        <label><input type="checkbox" data-cover-setting="localShots"> ${tr("Capturar la pestaña al guardar")}</label>
+        <p>${tr("Puede incluir información privada visible. La imagen se guarda en este dispositivo.")}</p><button class="button small" type="button" data-clear-previews>${tr('Borrar vistas previas')}</button><p data-cover-status role="status"></p></details>`));
+      void bindPreviewOptions(tools);
+    }
     if(attr){const next=[...panel.querySelectorAll(`[${attr}]`)].find(el=>el.getAttribute(attr)===value&&!el.disabled);(next||panel.querySelector('[data-pin-picker]'))?.focus({preventScroll:true});}
   }
   function open(nextMode,source=document.activeElement){

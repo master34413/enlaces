@@ -63,6 +63,27 @@ try:
   print('zen classic',js("return gBrowser.selectedBrowser.currentURI.spec"))
  call('Marionette:SetContext',value='content')
  go(origin+'index.html')
+ if '--forms' in sys.argv:
+  js("document.querySelector('[value=start]')?.click()")
+  time.sleep(.5)
+  for action, label in [('create-space','animacion'),('create-collection','Referencias')]:
+   js(f"document.querySelector('[data-action={action}]').click()")
+   time.sleep(.3)
+   assert js("""const f=document.querySelector('dialog[open] form');
+    const field=f.elements.namedItem('itemName');
+    field.value="""+json.dumps(label)+""";
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    if(new FormData(f).get('itemName')!==field.value)return false;
+    f.requestSubmit();return true""")
+   time.sleep(.7)
+   if action=='create-space':
+    js("Array.from(document.querySelectorAll('.space-links a')).find(el=>el.textContent.includes('animacion')).click()")
+    time.sleep(.3)
+   assert js("return document.body.innerText.includes("+json.dumps(label)+") && !document.querySelector('dialog[open]')")
+  go(js('return location.href'))
+  assert js("return document.body.innerText.includes('Referencias') && document.body.innerText.includes('animacion')")
+  print('Space and collection persisted')
+  sys.exit(0)
  js("document.querySelector('[value=import]')?.click()")
  time.sleep(.4)
  assert js("return !!document.querySelector('#import-file')")

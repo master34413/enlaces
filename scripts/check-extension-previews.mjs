@@ -75,12 +75,11 @@ try {
   await fallback.locator('canvas').waitFor({state:'detached'});
   assert.equal(await fallback.locator('.favicon-fallback').innerText(),'P');
   await page.reload();
-  await page.locator('.heading [data-action=preview-collection]').click();
-  await page.locator('.preview-dialog[open]').waitFor();
-  await page.keyboard.press('Escape');
-  const fetched=await page.evaluate(url=>chrome.runtime.sendMessage({type:'preview:fetch',url}),url);
-  assert.equal(fetched.ok,true,JSON.stringify(fetched));
-  assert.equal(fetched.hasImage,true);
+  await page.locator('.gallery-cover').first().waitFor();
+  assert.equal(await page.locator('[data-action=preview-collection]').count(),0);
+  await page.evaluate(()=>chrome.storage.local.set({'preview:https://preview.test/*':true}));
+  await page.addInitScript(()=>{chrome.permissions.contains=async()=>true});
+  await page.reload();
   await page.locator('.gallery-site img.loaded[src^="data:image/png"]').waitFor();
   await page.waitForFunction(()=>document.querySelector('.gallery-cover > img')?.complete && document.querySelector('.gallery-cover > img')?.naturalWidth>0);
   assert.equal(await page.locator('.link-card-title').textContent(),'Mi título guardado');
@@ -137,14 +136,14 @@ try {
   // Fill the bounded cache with tiny synthetic entries; a new fetch evicts the oldest.
   await page.evaluate(async()=>{
     const request=indexedDB.open('enlaces-previews',1);const db=await new Promise(resolve=>{request.onsuccess=()=>resolve(request.result);});
-    await new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');for(let n=0;n<159;n++)tx.objectStore('images').put({url:`https://fixture.test/${n}`,blob:new Blob(['x'],{type:'image/webp'}),size:1,updatedAt:n+1});tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});db.close();
+    await new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');for(let n=0;n<2999;n++)tx.objectStore('images').put({url:`https://fixture.test/${n}`,blob:new Blob(['x'],{type:'image/webp'}),size:1,updatedAt:n+1});tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});db.close();
   });
   const another=await page.evaluate(url=>chrome.runtime.sendMessage({type:'preview:fetch',url}),url+'?second');assert.equal(another.ok,true);
   const cache=await page.evaluate(async()=>{
     const request=indexedDB.open('enlaces-previews',1);const db=await new Promise(resolve=>{request.onsuccess=()=>resolve(request.result);});
     const records=await new Promise(resolve=>{const r=db.transaction('images').objectStore('images').getAllKeys();r.onsuccess=()=>resolve(r.result);});db.close();return records;
   });
-  assert.equal(cache.length,160);assert.equal(cache.includes('https://fixture.test/0'),false);assert.ok(cache.includes(url));
+  assert.equal(cache.length,3000);assert.equal(cache.includes('https://fixture.test/0'),false);assert.ok(cache.includes(url));
   await page.evaluate(async()=>{
     chrome.permissions.contains=async()=>true;
     await chrome.storage.local.set({'preview:https://preview.test/*':true});
