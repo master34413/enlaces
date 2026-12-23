@@ -1,4 +1,4 @@
-import {bindPreviewOptions} from './preview-client.js';
+import {openPreviewSettings} from './preview-settings.js';
 import {uiFragment} from './ui-fragment.js';
 import { spaceColor } from './space-colors.js';
 import { tr } from './i18n.js';
@@ -26,15 +26,10 @@ export function setupSidebarActions(app, { getLibrary, changePin, pinUrl, export
   function renderBody(){
     const active=document.activeElement, attr=['data-pin-remove','data-pin-up','data-pin-down'].find(k=>active?.hasAttribute(k)),value=attr&&active.getAttribute(attr);
     panel.querySelector('.sidebar-dialog-body').replaceChildren(uiFragment(content()));
-    if(mode==='sidebar-tools' && ['chrome-extension:','moz-extension:'].includes(location.protocol)) panel.querySelector('.sidebar-utilities').append(uiFragment(`<button class="nav-link" type="button" data-shortcut-settings>${icon('settings')}${tr('Atajos de teclado')}</button>`));
-    if(mode==='sidebar-tools' && panel.querySelector('[data-shortcut-settings]')){
-      const tools=panel.querySelector('.sidebar-utilities');
-      tools.append(uiFragment(`<details class="cover-options"><summary>${tr("Vistas previas")}</summary>
-        <label><input type="checkbox" data-cover-setting="autoCovers"> ${tr("Obtener portadas automáticamente")}</label>
-        <p>${tr("Consulta los sitios HTTPS y sus imágenes al guardar enlaces o ver la galería. No envía cookies.")}</p>
-        <label><input type="checkbox" data-cover-setting="localShots"> ${tr("Capturar la pestaña al guardar")}</label>
-        <p>${tr("Puede incluir información privada visible. La imagen se guarda en este dispositivo.")}</p><button class="button small" type="button" data-clear-previews>${tr('Borrar vistas previas')}</button><p data-cover-status role="status"></p></details>`));
-      void bindPreviewOptions(tools);
+    if(mode==='sidebar-tools' && ['chrome-extension:','moz-extension:'].includes(location.protocol)){
+      panel.querySelector('.sidebar-utilities').prepend(uiFragment(`
+        <button class="nav-link" type="button" data-preview-settings aria-haspopup="dialog">${icon('gear')}${tr('Ajustes')}</button>
+        <button class="nav-link" type="button" data-shortcut-settings>${icon('settings')}${tr('Atajos de teclado')}</button>`));
     }
     if(attr){const next=[...panel.querySelectorAll(`[${attr}]`)].find(el=>el.getAttribute(attr)===value&&!el.disabled);(next||panel.querySelector('[data-pin-picker]'))?.focus({preventScroll:true});}
   }
@@ -74,6 +69,7 @@ export function setupSidebarActions(app, { getLibrary, changePin, pinUrl, export
     finally{busy=false;button.disabled=!input.value.trim();button.removeAttribute('aria-busy');}
   });
   panel.addEventListener('click',async event=>{
+    if(event.target.closest('[data-preview-settings]')){openPreviewSettings();return;}
     if(event.target.closest('[data-sidebar-close]')&&!busy)panel.close();
     if(event.target.closest('[data-sidebar-export]')){panel.close();exportBackup();}
     if(event.target.closest('a[href^="#"],[data-action="create-space"]'))panel.close();

@@ -1,3 +1,5 @@
+import gear from 'lucide-static/icons/settings.svg?raw';
+import camera from 'lucide-static/icons/camera.svg?raw';
 import dashboard from 'lucide-static/icons/chart-no-axes-column.svg?raw';
 import archive from 'lucide-static/icons/archive.svg?raw';
 import arrow from 'lucide-static/icons/arrow-up-right.svg?raw';
@@ -46,7 +48,7 @@ import settings from 'lucide-static/icons/sliders-horizontal.svg?raw';
 import bookmark from 'lucide-static/icons/bookmark.svg?raw';
 import shieldCheck from 'lucide-static/icons/shield-check.svg?raw';
 import square from 'lucide-static/icons/square.svg?raw';
-const icons = { dashboard, bookmark, shieldCheck, square,
+const icons = { gear, camera, dashboard, bookmark, shieldCheck, square,
   grip, sort, palette, globe, play, copy, image, pin, pinOff, settings, collection, collectionPlus, list,
   archive, arrow, chevron, collapse: up, expand: down, switcher, layers, check, down, up, close, disk, download, file, folder,
   folderOpen, folderPlus, grid, inbox, link, menu, more, move, pencil, plus, search, trash, upload, tags, sun, moon, monitor,

@@ -1,5 +1,17 @@
 // Spanish message keys double as the original locale. Keep numbered placeholders intact.
 export default {
+  "Ajustes": "Settings",
+  "Portadas de enlaces": "Link covers",
+  "Para todas las bibliotecas de este navegador.": "Applies to all libraries in this browser.",
+  "Borra las imágenes guardadas y desactiva la descarga automática.": "Removes saved images and turns off automatic downloads.",
+  "Los cambios se guardan automáticamente.": "Changes are saved automatically.",
+  "No se pudieron cargar los ajustes. Cierra y vuelve a abrir Ajustes.": "Unable to load settings. Close and reopen Settings.",
+  "¿Borrar las vistas previas?": "Clear previews?",
+  "Se borrarán las portadas y capturas de este navegador y se desactivará la descarga automática. Tus enlaces, etiquetas y la opción de capturar pestañas se conservarán.": "This removes saved covers and screenshots from this browser and turns off automatic downloads. Your links, tags and screenshot preference will stay unchanged.",
+  "Al activar esta opción, el navegador puede pedir acceso a sitios HTTPS.": "Your browser may ask for access to HTTPS sites when you turn this on.",
+  "Portadas automáticas activadas.": "Automatic covers are on.",
+  "Ajustes guardados.": "Settings saved.",
+
   "Ayer": "Yesterday",
   "¿Borrar todas las vistas previas y desactivar la descarga automática?": "Clear all previews and turn off automatic downloads?",
   "El enlace ya existe. Elige otra colección.": "This link already exists. Choose another collection.",
